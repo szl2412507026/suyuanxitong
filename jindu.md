@@ -10,8 +10,8 @@
 
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
-| 课前准备 | `jishufangan.md`、`jindu.md`、`.gitignore` | 根目录 | 确定三端架构、自贸港业务模型、忽略规则与课程大纲 | ✅ 已完成 |
-| 第一节 (`diyijie`) | `diyijie.md` | `blockchaindemo` | 修复现有链端 Bug，支持结构化溯源数据、本地 JSON 持久化与多端口参数启动 | ⬜ 未开始 |
+| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 文档就绪 |
+| 第一节 (`diyijie`) | `diyijie.md` | `blockchaindemo` | 修复现有链端 Bug，支持结构化溯源数据、本地 JSON 持久化与分 3 终端参数启动 | ⬜ 未开始 |
 | 第二节 (`dierjie`) | `dierjie.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装 | ⬜ 未开始 |
 | 第三节 (`disanjie`) | `disanjie.md` | `backend` + `blockchaindemo` | 实现电子单证上传存证（链上 Hash + 链下原件）及 Ed25519 角色数字签名防伪 | ⬜ 未开始 |
 | 第四节 (`disijie`) | `disijie.md` | `backend` | 实现按溯源码聚合时间轴、单证篡改核验接口、多节点账本一致性巡检 | ⬜ 未开始 |
@@ -23,12 +23,14 @@
 
 ## 各节详细清单
 
-### 课前准备（已完成）
+### 课前准备与前奏（文档已完成，待学生实操 `npm install`）
 
 - [x] 建立 `blockchaindemo/`、`backend/`、`frontend/` 三端目录骨架
 - [x] 配置根目录 [.gitignore](file:///D:/benkenshengxm/suyuanxitong/.gitignore)
 - [x] 编写技术方案 [jishufangan.md](file:///D:/benkenshengxm/suyuanxitong/jishufangan.md)
 - [x] 编写进度总表 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md)
+- [x] 编写零基础建项目指南 [qianzou.md](file:///D:/benkenshengxm/suyuanxitong/qianzou.md)
+- [ ] 完成 `blockchaindemo`、`backend`、`frontend` 三端 `npm install`
 
 ---
 
@@ -92,5 +94,5 @@
 
 ### 结课联调与部署（`bushubuzhou`）
 
-- [ ] 编写三端多节点一键启动脚本与初始化组网说明
-- [ ] 整理 `bushubuzhou.md`（含环境安装、启动顺序、四大课堂演示剧本）
+- [ ] 整理分 3 个终端启动区块链节点 + 后端 + 前端的完整启动顺序与组网说明
+- [ ] 整理 `bushubuzhou.md`（含环境检查、启动步骤、四大课堂演示剧本）
