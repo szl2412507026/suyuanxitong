@@ -20,11 +20,12 @@
 | --- | --- | --- |
 | **新建** | `blockchaindemo/bendiCunchu.js` | 本地 JSON 账本读取与写入工具（`syDuquQukuailian`、`syBaocunQukuailian`） |
 | **新建** | `blockchaindemo/jiedianFuwu.js` | 从 `cli.js` 独立抽出的 Express HTTP 节点服务接口 |
+| **新建** | `blockchaindemo/shuruShanglian.js` | 第 4 终端问答式录入工具，交互输入 `suyuanMa`、`huanjie` 等字段上链 |
 | **更新** | [Block.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/Block.js) | 更新创世区块 `nonce`（`1030`）与 `hash`，匹配新哈希序列化规则 |
 | **更新** | [Blockchain.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/Blockchain.js) | 稳定序列化 `calculateHash`、接入本地持久化、新增 `jiaoyanQukuailianXiangqing`、优化 `replaceChain` |
 | **更新** | [P2p.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/P2p.js) | 修复 `REQUEST_LATEST_BLOCKCHAIN` / `RECEIVE_LATEST_BLOCKCHAIN` 命名、改用 `\n` 分包、新增 `syncWithPeers` |
 | **更新** | [index.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/index.js) | 增加 `--juese` / `--p2p` / `--api` / `--peers` 启动参数解析，不传参仍保留原 CLI |
-| **更新** | [package.json](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/package.json) | 新增 `node:gongyingshang`、`node:wuliu`、`node:haiguan` 启动脚本 |
+| **更新** | [package.json](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/package.json) | 新增 `node:gongyingshang`、`node:wuliu`、`node:haiguan` 与 `shuru` 脚本 |
 | **删除** | 无 | 保留全部原有文件（[messages-type.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/messages-type.js)、[messages.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/messages.js)、[cli.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/cli.js)、[README.md](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/README.md) 均保留） |
 
 > 注：节点运行后会在 `blockchaindemo/data/` 下自动生成 `chain-<端口>.json`（已在 `.gitignore` 忽略）；本节结束时可将完成态文件复制一份到 `blockchaindemo/snapshots/diyijie/` 留档。
@@ -821,18 +822,23 @@ if (!qidongCanshu.p2pDuankou && !qidongCanshu.apiDuankou) {
 }
 ```
 
-### 5.3 在 `blockchaindemo/package.json` 添加 3 个角色快捷启动命令
+### 5.3 在 `blockchaindemo/package.json` 添加启动与交互脚本
 
-在 `scripts` 中增加 3 条命令，方便课堂上在 3 个终端直接运行：
+在 `scripts` 中增加 3 个角色节点命令和第 4 终端交互录入命令 `shuru`：
 
 ```json
   "scripts": {
     "start": "node ./index.js",
     "node:gongyingshang": "node ./index.js --juese gongyingshang --p2p 2727 --api 3001",
     "node:wuliu": "node ./index.js --juese wuliu --p2p 2728 --api 3002 --peers 127.0.0.1:2727",
-    "node:haiguan": "node ./index.js --juese haiguan --p2p 2729 --api 3003 --peers 127.0.0.1:2727,127.0.0.1:2728"
+    "node:haiguan": "node ./index.js --juese haiguan --p2p 2729 --api 3003 --peers 127.0.0.1:2727,127.0.0.1:2728",
+    "shuru": "node ./shuruShanglian.js"
   }
 ```
+
+### 5.4 新建第 4 终端交互录入工具 `blockchaindemo/shuruShanglian.js`
+
+为避免课堂演示时在 CMD 里手敲带转义符的 `curl`，使用 Node 原生 `readline/promises` 与 `fetch` 编写一个轻量问答工具，依次提示输入 `suyuanMa`、`shangpinMingcheng`、`huanjie`、`didian`，打印组装好的 JSON 后发送到选定节点（完整代码见 [shuruShanglian.js](file:///D:/benkenshengxm/suyuanxitong/blockchaindemo/shuruShanglian.js)）。
 
 ---
 
@@ -859,23 +865,22 @@ if (!qidongCanshu.p2pDuankou && !qidongCanshu.apiDuankou) {
 
 ---
 
-### 实验 2：提交结构化溯源 JSON 出块，观察全网同步
+### 实验 2：第 4 终端问答式录入溯源数据，观察全网同步
 
-向 `gongyingshang` 节点（`3001`）发送一条结构化溯源事件（PowerShell 可用 `Invoke-RestMethod`，或用 Postman / Apifox 发送 POST 请求）：
+再开第 4 个终端，进入 `suyuanxitong/blockchaindemo/` 执行：
 
-* **请求地址**：`POST http://127.0.0.1:3001/mineBlock`
-* **请求体（JSON）**：
-  ```json
-  {
-    "data": {
-      "suyuanMa": "FTP-2026-0001",
-      "shangpinMingcheng": "澳洲进口成人奶粉",
-      "huanjie": "chuchang_beian",
-      "caozuoJuese": "gongyingshang",
-      "didian": "澳大利亚墨尔本工厂"
-    }
-  }
-  ```
+```bash
+npm run shuru
+```
+
+选择 `[1] 录入溯源信息并挖矿上链`，按提示依次输入（或直接回车使用默认值）：
+- 选择节点：`1`（`gongyingshang`）
+- `suyuanMa`：`FTP-2026-0001`
+- `shangpinMingcheng`：`澳洲进口成人奶粉`
+- `huanjie`：`chuchang_beian`
+- `didian`：`墨尔本工厂`
+
+确认提交后，观察终端打印出组装的 JSON 与上链成功信息。
 
 **预期结果**：
 1. 终端 1（`3001`）打印挖出区块 `#1` 并广播；
@@ -886,13 +891,13 @@ if (!qidongCanshu.p2pDuankou && !qidongCanshu.apiDuankou) {
 
 ### 实验 3：本地账本篡改检测与 P2P 自动纠偏（课堂高光演示）
 
-1. 手动用编辑器打开 `blockchaindemo/data/chain-2728.json`（物流节点账本），把第 1 号区块里的 `"澳洲进口成人奶粉"` 改成 `"国产普通奶粉"` 并保存。
+1. 手动用编辑器打开 `blockchaindemo/data/chain-2728.json`（物流节点账本），把第 1 号区块里的 `"澳洲进口成人奶粉"` 改成 `"假冒奶粉"` 并保存。
 2. 在终端 2 按 `Ctrl + C` 停掉 `wuliu` 节点，再重新执行 `npm run node:wuliu`：
    - 终端 2 启动时会打出警告：`加载的本地账本校验异常 -> 区块 #1 的哈希与内容不匹配（数据可能被篡改）`。
-   - 浏览器访问 `http://127.0.0.1:3002/validate`，返回 `valid: false` 且准确指出 `invalidIndex: 1`。
-3. 触发同步恢复（向 `3002` 发请求 `POST http://127.0.0.1:3002/sync`）：
+   - 在第 4 个终端菜单选 `[2]`（或浏览器访问 `http://127.0.0.1:3002/validate`），可看到 `wuliu` 节点显示校验异常。
+3. 在第 4 个终端菜单选 `[3] 触发指定节点同步恢复`，选择节点 `2`（`wuliu`）：
    - 节点 2 自动向邻居拿到合法链并覆盖本地被篡改的文件；
-   - 再次访问 `http://127.0.0.1:3002/validate`，返回 `valid: true`，`chain-2728.json` 内容自动恢复为 `"澳洲进口成人奶粉"`。
+   - 再次选 `[2]` 查看节点状态或访问 `http://127.0.0.1:3002/validate`，恢复为正常，`chain-2728.json` 内容自动恢复为 `"澳洲进口成人奶粉"`。
 
 ---
 
