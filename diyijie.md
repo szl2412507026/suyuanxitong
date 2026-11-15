@@ -444,12 +444,16 @@ class PeerToPeer {
         this.broadcast(Messages.sendLatestBlock(this.blockchain.latestBlock));
     }
 
-    // 向所有已连接节点请求最新区块（用于手动触发同步或纠偏）
+    // 向所有已连接节点请求同步（本地链异常时直接请求整链，正常时请求最新块对比）
     syncWithPeers() {
         if (this.peers.length === 0) {
             return false;
         }
-        this.broadcast(Messages.getLatestBlock());
+        if (!this.blockchain.isValidChain()) {
+            this.broadcast(Messages.getBlockchain());
+        } else {
+            this.broadcast(Messages.getLatestBlock());
+        }
         return true;
     }
 
@@ -567,7 +571,16 @@ class PeerToPeer {
             return;
         }
 
-        // 如果对方最新块与本地完全一致，无需处理
+        const bendiLianYouxiao = this.blockchain.isValidChain();
+
+        // 若本地链已被篡改失效，直接向邻居请求整条合法链进行纠偏恢复
+        if (!bendiLianYouxiao) {
+            console.log('----------', '检测到本地账本异常，向邻居请求整条区块链恢复');
+            this.write(peer, Messages.getBlockchain());
+            return;
+        }
+
+        // 本地链有效且对方最新块与本地完全一致时无需处理
         if (chuanruQukuai.hash === bendiZuixinQukuai.hash) {
             return;
         }

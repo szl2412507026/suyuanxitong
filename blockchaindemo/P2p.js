@@ -1,204 +1,256 @@
-const net = require('net'); // 引入node.js的网络模块，用于创建tcp连接
+const net = require('net'); // 引入 Node.js 的网络模块，用于创建 TCP 连接
 const messageType = require('./messages-type.js'); // 引入消息类型
 const Messages = require('./messages.js'); // 引入消息模块
 const {
     REQUEST_LATEST_BLOCK,
     RECEIVE_LATEST_BLOCK,
-    REQUEST_BLOCKCHAIN,
-    RECEIVE_BLOCKCHAIN,
+    REQUEST_LATEST_BLOCKCHAIN,
+    RECEIVE_LATEST_BLOCKCHAIN,
     HANDSHAKE
 } = messageType;
 
 class PeerToPeer {
-    //构造函数，初始化P2P网络
-    constructor(blcokchain) {
+    // 构造函数，初始化 P2P 网络
+    constructor(blockchain) {
         this.peers = []; // 存储已连接的节点
-        this.blockchain = blcokchain; // 引用区块链实例
+        this.blockchain = blockchain; // 引用区块链实例
         this.serverPort = null; // 存储本节点的监听端口
+        this.server = null; // 存储 TCP 服务实例
     }
+
     // 启动服务器监听指定端口
     startServer(port) {
-        this.serverPort = port; // 保存本节点的监听端口
-        const server = net.createServer((socket) => {
-            this.initConnection(socket); // 初始化新连接
-        }).listen(port); // 监听指定端口
-        console.log(`Server started on port ${port}`);
+        this.serverPort = port;
+        this.server = net.createServer((socket) => {
+            this.initConnection(socket);
+        }).listen(port, () => {
+            console.log('+++++++++++', `P2P 服务已启动，监听端口: ${port}`);
+        });
     }
-    // 发现对等节点功能（当前版本未实现）
+
+    // 发现对等节点功能（当前版本通过启动参数或 connect 指定）
     discoverPeers() {
-        // 发现对等节点功能已移除，需要手动连接节点
-        console.log("发现对等节点功能需要手动实现，请使用 'connect' 命令连接其他节点");
+        console.log('发现对等节点请通过启动参数 --peers 或 connect 命令指定');
     }
+
     // 连接到指定的对等节点
     connectToPeer(host, port) {
-        const socket = net.connect(port, host, () => {
-            console.log(`Connected to peer ${host}:${port}`);
-            // 保存目标主机和端口信息
+        const mubiaoDuankou = Number(port);
+        if (!host || !Number.isInteger(mubiaoDuankou) || mubiaoDuankou <= 0) {
+            throw new Error('无效的节点地址或端口');
+        }
+
+        // 避免重复连接到同一个目标节点
+        const yijingLianjie = this.peers.find((peer) => {
+            return peer.peerInfo?.host === host && Number(peer.peerInfo?.port) === mubiaoDuankou;
+        });
+        if (yijingLianjie) {
+            console.log('----------', `节点 ${host}:${mubiaoDuankou} 已连接，跳过重复连接`);
+            return;
+        }
+
+        const socket = net.connect(mubiaoDuankou, host, () => {
+            console.log('+++++++++++', `已连接到邻居节点 ${host}:${mubiaoDuankou}`);
             socket.targetHost = host;
-            socket.targetPort = port;
-            this.initConnection(socket); // 初始化连接
-        })
+            socket.targetPort = mubiaoDuankou;
+            this.initConnection(socket);
+        });
 
         socket.on('error', (err) => {
-            console.log(`Error connecting to peer ${host}:${port}`, err.message);
-        })
+            console.log('=-=-=-=-=-=', `连接邻居节点 ${host}:${mubiaoDuankou} 失败:`, err.message);
+        });
     }
+
     // 关闭所有连接
     closeConnection() {
-        this.peers.forEach(peer => {
+        this.peers.forEach((peer) => {
             try {
-                peer.end(); // 关闭连接
+                peer.end();
             } catch (err) {
-                console.log(`Error closing peer connection: ${err.message}`);
+                console.log('=-=-=-=-=-=', `关闭连接出错: ${err.message}`);
             }
         });
-        this.peers = []; // 清空连接数组
-        console.log('All connections closed.');
+        this.peers = [];
+        console.log('----------', '所有 P2P 连接已关闭');
     }
-    //广播最新区块
+
+    // 广播最新区块
     broadcastLatest() {
         this.broadcast(Messages.sendLatestBlock(this.blockchain.latestBlock));
     }
+
+    // 主动向已连接节点请求同步（本地链异常时直接请求整链，正常时请求最新块对比）
+    syncWithPeers() {
+        if (this.peers.length === 0) {
+            return false;
+        }
+        if (!this.blockchain.isValidChain()) {
+            this.broadcast(Messages.getBlockchain());
+        } else {
+            this.broadcast(Messages.getLatestBlock());
+        }
+        return true;
+    }
+
     // 向所有连接的节点广播消息
     broadcast(message) {
-        this.peers.forEach(peer => {
+        this.peers.forEach((peer) => {
             this.write(peer, message);
         });
     }
-    // 向指定节点发送消息
+
+    // 向指定节点发送消息，使用换行符作为消息边界（NDJSON）
     write(peer, message) {
-        peer.write(JSON.stringify(message));
-    }
-    //初始化新连接
-    initConnection(connection) {
-        // 检查是否已经连接过这个对等节点
-        const existingPeer = this.peers.find(peer => {
-            return peer.remoteAddress === connection.remoteAddress && peer.remotePort === connection.remotePort
-        });
-        if (!existingPeer) {
-            // 记录节点的连接信息
-            connection.peerInfo = {
-                host: connection.targetHost || connection.remoteAddress,
-                port: connection.targetPort || connection.remotePort,
-                connectedAt: new Date()
-            };
-            
-            this.peers.push(connection); // 添加到连接数组
-            this.initMessageHandler(connection); // 初始化消息处理器
-            this.initErrorHandler(connection); // 初始化错误处理器
-            
-            // 如果本节点已经启动了服务器，发送握手消息告知对方自己的监听端口
-            if (this.serverPort) {
-                this.write(connection, Messages.sendHandshake(this.serverPort));
-            }
-            
-            this.write(connection, Messages.getLatestBlock()); // 发送最新区块的消息
-            console.log(`New peer connected: ${connection.remoteAddress}:${connection.remotePort}`);
+        if (!peer || peer.destroyed || !peer.writable) {
+            return;
         }
+        peer.write(JSON.stringify(message) + '\n');
     }
-    // 初始化消息处理器
+
+    // 初始化新连接
+    initConnection(connection) {
+        const yicunzai = this.peers.find((peer) => {
+            return peer.remoteAddress === connection.remoteAddress && peer.remotePort === connection.remotePort;
+        });
+        if (yicunzai) {
+            return;
+        }
+
+        connection.peerInfo = {
+            host: connection.targetHost || connection.remoteAddress,
+            port: connection.targetPort || connection.remotePort,
+            connectedAt: new Date()
+        };
+
+        this.peers.push(connection);
+        this.initMessageHandler(connection);
+        this.initErrorHandler(connection);
+
+        // 如果本节点已经启动了服务器，发送握手消息告知对方自己的监听端口
+        if (this.serverPort) {
+            this.write(connection, Messages.sendHandshake(this.serverPort));
+        }
+
+        this.write(connection, Messages.getLatestBlock());
+    }
+
+    // 初始化消息处理器（按换行符拆包）
     initMessageHandler(connection) {
-        let buffer = ''; // 用于处理TCP粘包的数据缓冲区
-        connection.on("data", data => {
-            buffer += data.toString("utf8"); // 将接收到的数据添加到缓冲区
-            // 处理可能包含多个JSON消息的缓冲区
-            let boundary = buffer.indexOf('}{');
-            while (boundary !== -1) {
-                // 提取第一个完整的JSON消息
-                const messageStr = buffer.substring(0, boundary + 1);
-                buffer = buffer.substring(boundary + 1);
-                try {
-                    const message = JSON.parse(messageStr);
-                    this.handleMessage(connection, message); // 处理消息
-                } catch (err) {
-                    console.error('Error parsing message:', err.message);
+        let huancun = ''; // 用于处理 TCP 粘包的数据缓冲区
+        connection.on('data', (shuju) => {
+            huancun += shuju.toString('utf8');
+            const xiaoxiLiebiao = huancun.split('\n');
+            // 最后一项可能是不完整的半包，留回缓冲区等待下一次数据
+            huancun = xiaoxiLiebiao.pop();
+
+            for (let i = 0; i < xiaoxiLiebiao.length; i++) {
+                const hangWenben = xiaoxiLiebiao[i].trim();
+                if (!hangWenben) {
+                    continue;
                 }
-                boundary = buffer.indexOf('}{');
-            }
-            // 处理缓冲区中剩余的单个消息
-            if (buffer.length > 0) {
                 try {
-                    const message = JSON.parse(buffer);
-                    this.handleMessage(connection, message);
-                    buffer = '';
+                    const xiaoxi = JSON.parse(hangWenben);
+                    this.handleMessage(connection, xiaoxi);
                 } catch (err) {
-                    // 可能消息还不完整，等待更多数据
+                    console.log('=-=-=-=-=-=', '解析 P2P 消息失败:', err.message);
                 }
             }
         });
     }
-    // 初始化错误处理器
+
+    // 初始化错误与断开处理器
     initErrorHandler(connection) {
-        connection.on("error", err => {
-            console.error(`Connection error: ${err.message}`);
-            // 从peers数组中移除断开的连接
-            this.peers = this.peers.filter(peer => peer !== connection);
+        connection.on('error', (err) => {
+            console.log('=-=-=-=-=-=', `P2P 连接异常: ${err.message}`);
+            this.peers = this.peers.filter((peer) => peer !== connection);
         });
-        
-        // 添加连接关闭处理器
-        connection.on("close", () => {
-            console.log(`Connection closed: ${connection.peerInfo?.host || connection.remoteAddress}:${connection.peerInfo?.port || connection.remotePort}`);
-            // 从peers数组中移除关闭的连接
-            this.peers = this.peers.filter(peer => peer !== connection);
+
+        connection.on('close', () => {
+            const jiedianBiaoshi = `${connection.peerInfo?.host || connection.remoteAddress}:${connection.peerInfo?.port || connection.remotePort}`;
+            console.log('----------', `P2P 连接断开: ${jiedianBiaoshi}`);
+            this.peers = this.peers.filter((peer) => peer !== connection);
         });
     }
+
     // 处理接收到的消息
     handleMessage(peer, message) {
         switch (message.type) {
             case HANDSHAKE:
-                // 收到握手消息，更新对等节点的真实监听端口
                 if (message.data && message.data.port) {
                     peer.peerInfo.port = message.data.port;
-                    console.log(`Received handshake from peer, updated port to ${message.data.port}`);
+                    console.log('+++++++++++', `收到握手信息，更新节点端口为 ${message.data.port}`);
                 }
                 break;
             case REQUEST_LATEST_BLOCK:
-                // 当收到请求最新区块的消息时，发送最新区块
                 this.write(peer, Messages.sendLatestBlock(this.blockchain.latestBlock));
                 break;
-            case REQUEST_BLOCKCHAIN:
-                // 当收到请求整个区块链的消息时，发送整个区块链
+            case REQUEST_LATEST_BLOCKCHAIN:
                 this.write(peer, Messages.sendBlockchain(this.blockchain.get()));
                 break;
             case RECEIVE_LATEST_BLOCK:
-                // 当收到最新区块时，处理该区块
                 this.handleReceivedLatestBlock(message, peer);
                 break;
-            case RECEIVE_BLOCKCHAIN:
-                // 当收到整个区块链时，处理该区块链
+            case RECEIVE_LATEST_BLOCKCHAIN:
                 this.handleReceivedBlockchain(message);
                 break;
             default:
-                throw "Received invalid message.";
+                console.log('=-=-=-=-=-=', '收到未知消息类型:', message.type);
         }
     }
+
     // 处理接收到的最新区块
     handleReceivedLatestBlock(message, peer) {
-        const receivedBlock = message.data; // 获取接收到的区块
-        const latestBlock = this.blockchain.latestBlock; // 获取本地最新区块
+        const chuanruQukuai = message.data;
+        const bendiZuixinQukuai = this.blockchain.latestBlock;
+        if (!chuanruQukuai) {
+            return;
+        }
 
-        // 如果接收到的区块可以连接到当前链
-        if (latestBlock.hash === receivedBlock.previousHash) {
-            try {
-                this.blockchain.addBlock(receivedBlock); // 添加新区块
-            } catch (err) {
-                throw err;
-            }
-        } else if (receivedBlock.index > latestBlock.index) {
-            // 如果接收到的区块索引更大，说明可能有更长的链，请求整个区块链
+        const bendiLianYouxiao = this.blockchain.isValidChain();
+
+        // 若本地链已被篡改失效，直接向邻居请求整条合法链进行纠偏恢复
+        if (!bendiLianYouxiao) {
+            console.log('----------', '检测到本地账本异常，向邻居请求整条区块链恢复');
             this.write(peer, Messages.getBlockchain());
-        } else {
-            // 其他情况不做处理
+            return;
+        }
+
+        // 本地链有效且对方最新块与本地完全一致时直接忽略
+        if (chuanruQukuai.hash === bendiZuixinQukuai.hash) {
+            return;
+        }
+
+        // 刚好可接在本地链末尾
+        if (bendiZuixinQukuai.hash === chuanruQukuai.previousHash) {
+            try {
+                this.blockchain.addBlock(chuanruQukuai);
+            } catch (err) {
+                console.log('=-=-=-=-=-=', '同步追加区块失败:', err.message);
+            }
+            return;
+        }
+
+        // 对方链更长，或同高度但哈希不同（分叉或本地账本异常），请求整条链对比
+        if (chuanruQukuai.index >= bendiZuixinQukuai.index) {
+            console.log('----------', '检测到链状态差异，向邻居请求整条区块链同步');
+            this.write(peer, Messages.getBlockchain());
         }
     }
+
     // 处理接收到的整个区块链
     handleReceivedBlockchain(message) {
-        const receivedChain = message.data; // 获取接收到的区块链
+        const chuanruLian = message.data;
+        if (!Array.isArray(chuanruLian) || chuanruLian.length === 0) {
+            return;
+        }
 
         try {
-            this.blockchain.replaceChain(receivedChain); // 替换本地区块链
+            const shifouTihuan = this.blockchain.replaceChain(chuanruLian);
+            if (!shifouTihuan) {
+                console.log('----------', '收到的区块链不比本地更长，保持当前链不变');
+            }
         } catch (err) {
-            throw err;
+            console.log('=-=-=-=-=-=', '拒绝无效的外部区块链:', err.message);
         }
     }
 }
