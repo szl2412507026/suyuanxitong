@@ -47,9 +47,9 @@
 
 ### 第二节：业务后端骨架与链下档案管理（`dierjie`）
 
-- [ ] 安装 `backend` 依赖（`express`、`cors`、`multer` 等）并初始化目录结构
-- [ ] 定义自贸港贸易角色配置（`SUPPLIER` / `LOGISTICS` / `CUSTOMS`）与对应链节点路由映射
-- [ ] 实现商品批次档案的创建与列表查询（链下 JSON 存储，生成唯一溯源码 `traceCode`）
+- [ ] 整理 `backend` 基础目录结构（已于前奏完成 `express`、`cors`、`multer` 安装）
+- [ ] 定义自贸港贸易角色配置（`gongyingshang` / `wuliu` / `haiguan`）与对应链节点路由映射
+- [ ] 实现商品批次档案的创建与列表查询（链下 JSON 存储，生成唯一溯源码 `suyuanMa`）
 - [ ] 封装链节点 HTTP 客户端，打通 `backend -> blockchaindemo` 通信
 - [ ] 留存第二节代码快照并编写 `dierjie.md`
 
@@ -59,16 +59,16 @@
 
 - [ ] 实现电子单证（原产地证/报关单/质检报告）上传接口与 SHA-256 指纹提取
 - [ ] 引入 Node 原生 `crypto`（Ed25519）生成角色密钥对，实现流转事件签名
-- [ ] 实现流转上链接口：签名校验 + 角色权限校对（如放行环节仅限海关）+ 推送对应节点出块并 P2P 广播
+- [ ] 实现流转上链接口：签名校验 + 角色权限校对（如放行环节仅限 `haiguan`）+ 推送对应节点出块并 P2P 广播
 - [ ] 留存第三节代码快照并编写 `disanjie.md`
 
 ---
 
 ### 第四节：溯源聚合查询与防伪核验接口（`disijie`）
 
-- [ ] 实现 `GET /api/trace/:traceCode`：全链扫描并拼接商品档案与流转时间轴
-- [ ] 实现 `POST /api/evidence/verify`：重算上传原件 SHA-256 并与链上 `docHash` 比对验真
-- [ ] 实现 `GET /api/nodes/status`：多节点在线状态、块高与哈希一致性巡检
+- [ ] 实现 `GET /api/suyuan/:suyuanMa`：全链扫描并拼接商品档案与流转时间轴
+- [ ] 实现 `POST /api/danzheng/heyan`：重算上传原件 SHA-256 并与链上 `danzhengHash` 比对验真
+- [ ] 实现 `GET /api/jiedian/zhuangtai`：多节点在线状态、块高与哈希一致性巡检
 - [ ] 留存第四节代码快照并编写 `disijie.md`
 
 ---

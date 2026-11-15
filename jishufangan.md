@@ -66,48 +66,48 @@ flowchart LR
 
 | 角色标识 | 业务角色 | 对应 P2P 节点 | 典型业务操作 |
 | --- | --- | --- | --- |
-| `SUPPLIER` | 海外供应商 / 品牌方 | 节点 1（API `3001` / P2P `2727`） | 商品备案、原产地声明、海外离港发货 |
-| `LOGISTICS` | 国际物流 / 自贸港保税仓 | 节点 2（API `3002` / P2P `2728`） | 抵港接驳、进入保税仓库、仓储温湿度记录 |
-| `CUSTOMS` | 自贸港海关 / 监管部门 | 节点 3（API `3003` / P2P `2729`） | 报关单与检疫证核验、保税核放/清关放行 |
+| `gongyingshang` | 海外供应商 / 品牌方 | 节点 1（API `3001` / P2P `2727`） | 商品备案、原产地声明、海外离港发货 |
+| `wuliu` | 国际物流 / 自贸港保税仓 | 节点 2（API `3002` / P2P `2728`） | 抵港接驳、进入保税仓库、仓储温湿度记录 |
+| `haiguan` | 自贸港海关 / 监管部门 | 节点 3（API `3003` / P2P `2729`） | 报关单与检疫证核验、保税核放/清关放行 |
 
 * **1 类终端只读角色（无独立 P2P 节点，通过后端聚合查询）**
 
 | 角色标识 | 业务角色 | 链访问方式 | 典型业务操作 |
 | --- | --- | --- | --- |
-| `CONSUMER` | 消费者 / 公众查验方 | 不部署 P2P 节点，由 `backend` 从上述 3 个节点中任选合法节点（或交叉比对多个节点）只读拉取区块 | 扫码查看跨境全链路时间轴、上传单证原件验真 |
+| `xiaofeizhe` | 消费者 / 公众查验方 | 不部署 P2P 节点，由 `backend` 从上述 3 个节点中任选合法节点（或交叉比对多个节点）只读拉取区块 | 扫码查看跨境全链路时间轴、上传单证原件验真 |
 
 ### 4.2 “链上 + 链下”混合存证模型
 
 * **链下保存（`backend/data/` & `backend/uploads/`）**：
-  * 商品基础档案（SKU、品名、规格、批次号、溯源码 `traceCode`）。
+  * 商品基础档案（`shangpinBianma`、`shangpinMingcheng`、规格、批次号、溯源码 `suyuanMa`）。
   * 电子单证原始文件（如 `原产地证书.pdf`、`报关单.png`、`检验检疫报告.txt`）。
 * **链上存证（`blockchaindemo` 区块 `data` 载荷）**：
-  每条溯源事件结构如下（规划模型）：
+  每条溯源事件结构如下（规划模型，新增内部业务字段采用中文全拼）：
 
 ```json
 {
-  "eventId": "EVT-20261115-001",
-  "traceCode": "FTP-2026-0001",
-  "sku": "MILK-AU-900G",
-  "productName": "澳洲进口成人奶粉",
-  "stage": "CUSTOMS_CLEARANCE",
-  "stageLabel": "自贸港海关查验放行",
-  "operatorRole": "CUSTOMS",
-  "location": "海口综合保税区查验场",
-  "docName": "customs_clearance_0001.pdf",
-  "docHash": "a3f8...91c2",
-  "memo": "单证齐全，检疫合格，予以放行",
-  "timestamp": 1794753600000,
-  "publicKey": "ed25519_pub_xxx",
-  "signature": "sig_xxx"
+  "shijianBianhao": "EVT-20261115-001",
+  "suyuanMa": "FTP-2026-0001",
+  "shangpinBianma": "MILK-AU-900G",
+  "shangpinMingcheng": "澳洲进口成人奶粉",
+  "huanjie": "haiguan_fangxing",
+  "huanjieMingcheng": "自贸港海关查验放行",
+  "caozuoJuese": "haiguan",
+  "didian": "海口综合保税区查验场",
+  "danzhengMingcheng": "haiguan_fangxing_0001.pdf",
+  "danzhengHash": "a3f8...91c2",
+  "beizhu": "单证齐全，检疫合格，予以放行",
+  "shijianchuo": 1794753600000,
+  "gongyao": "ed25519_pub_xxx",
+  "qianming": "sig_xxx"
 }
 ```
 
 ### 4.3 三重防伪核验机制
 
 1. **哈希链完整性校验**：区块之间通过 `previousHash` 与 PoW 难度约束强绑定，篡改任一历史区块会导致后续全链失效。
-2. **数字签名与角色权限校验**：海关放行（`CUSTOMS_CLEARANCE`）等敏感环节必须由对应角色的私钥签名，防止物流或供应商越权伪造。
-3. **电子单证指纹比对**：用户上传单证原件时，后端重新计算 SHA-256 并与链上 `docHash` 对比，文件改动 1 个字节即可识破。
+2. **数字签名与角色权限校验**：海关放行（`haiguan_fangxing`）等敏感环节必须由 `haiguan` 角色的私钥签名，防止物流或供应商越权伪造。
+3. **电子单证指纹比对**：用户上传单证原件时，后端重新计算 SHA-256 并与链上 `danzhengHash` 对比，文件改动 1 个字节即可识破。
 
 ---
 
@@ -118,28 +118,28 @@ flowchart LR
 1. **修复 P2P 整链同步消息名不匹配**：`P2p.js` 中解构的 `REQUEST_BLOCKCHAIN` / `RECEIVE_BLOCKCHAIN` 与 `messages-type.js` 定义的 `REQUEST_LATEST_BLOCKCHAIN` / `RECEIVE_LATEST_BLOCKCHAIN` 不一致。
 2. **修复 HTTP `/addPeer` 传参问题**：`cli.js` 中调用 `p2p.connectToPeer(req.body.peer)` 缺少 `port` 参数。
 3. **修复 `calculateHash` 对象拼接问题**：目前用 `+` 拼接字段，传入 JSON 对象会退化为 `"[object Object]"`，需改为稳定的 JSON 序列化。
-4. **增强启动与存储方式**：支持命令行/环境变量非交互一键启动多个角色端口，并将链账本持久化到本地 JSON 文件。
+4. **增强启动与存储方式**：支持命令行参数直接启动指定角色端口（上课时分 3 个终端分别启动），并将链账本持久化到本地 JSON 文件。
 
 ---
 
 ## 6. 接口规划概览（待后续分节落地）
 
-### 6.1 区块链节点端（`blockchaindemo`）
+### 6.1 区块链节点端（`blockchaindemo`，沿用并扩展既有契约）
 
-* `GET /nodeinfo`：查看当前节点端口、块高
+* `GET /nodeinfo`：查看当前节点角色、端口、块高
 * `GET /blocks`：获取本地完整区块链
 * `GET /validate`：校验证明链完整性
 * `POST /mineBlock`：将结构化溯源事件打包挖矿并广播全网
 * `GET /peers` / `POST /addPeer`：查看与连接其他港口节点
 
-### 6.2 业务后端（`backend`）
+### 6.2 业务后端（`backend`，按中文全拼约定设计）
 
-* `GET /api/nodes/status`：聚合查看 3 个自贸港节点的在线状态、块高与一致性
-* `POST /api/products` / `GET /api/products`：创建与查询跨境商品批次档案（生成 `traceCode`）
-* `POST /api/evidence/upload`：上传电子单证原件，生成 SHA-256 指纹并返回
-* `POST /api/trace/event`：提交某角色的流转事件（含单证指纹），签名后路由到对应链节点出块
-* `GET /api/trace/:traceCode`：全链聚合查询某商品的完整跨境溯源时间轴
-* `POST /api/evidence/verify`：上传单证原件与溯源码，校验单证真实性
+* `GET /api/jiedian/zhuangtai`：聚合查看 3 个自贸港节点的在线状态、块高与一致性
+* `POST /api/shangpin` / `GET /api/shangpin`：创建与查询跨境商品批次档案（生成 `suyuanMa`）
+* `POST /api/danzheng/shangchuan`：上传电子单证原件，生成 SHA-256 指纹并返回
+* `POST /api/suyuan/shijian`：提交某角色的流转事件（含单证指纹），签名后路由到对应链节点出块
+* `GET /api/suyuan/:suyuanMa`：全链聚合查询某商品的完整跨境溯源时间轴
+* `POST /api/danzheng/heyan`：上传单证原件与溯源码，校验单证真实性
 
 ---
 
