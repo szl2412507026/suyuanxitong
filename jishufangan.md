@@ -43,15 +43,15 @@ flowchart LR
 为保证课堂环境**零外部数据库/中间件安装成本**（无需 Docker、MySQL、MongoDB），三端均采用轻量且主流的 JS/TS 生态：
 
 * **区块链端（`blockchaindemo`）**
-  * 运行环境：Node.js（内置 `crypto`、`net`、`fs`、`path`）
-  * 现有依赖：`express`、`cors`、`vorpal`
+  * 运行环境：Node.js（内置 `crypto`、`net`、`fs`、`path`、`readline/promises`）
+  * 已安装依赖：`express`（^5.1.0）、`cors`（^2.8.5）、`vorpal`（^1.12.0）
 * **业务后端（`backend`）**
-  * 核心框架：Node.js + `express` + `cors`
-  * 文件上传：`multer`（接收原产地证、报关单、检验检疫证明）
+  * 核心框架：Node.js + `express`（^5.3.0）+ `cors`（^2.8.6）
+  * 文件上传：`multer`（^2.5.0，接收原产地证、报关单、检验检疫证明）
   * 链下存储：本地 JSON 文件 + `uploads/` 原件目录（课堂零配置可运行）
 * **前端（`frontend`）**
-  * 核心框架：**React + Vite**
-  * 路由与请求：`react-router-dom`（或组件状态切换）、`fetch` / `axios`
+  * 核心框架：**React（^19.3.1）+ Vite（^8.3.6）**
+  * 路由与请求：`react-router-dom`（^7.18.5）、原生 `fetch`
   * 界面定位：管理工作台 + 消费者溯源查询页
 
 ---
@@ -111,26 +111,27 @@ flowchart LR
 
 ---
 
-## 5. 现有 `blockchaindemo` 待改造事项（前期排查清单）
+## 5. `blockchaindemo` 第一节改造事项（已落地）
 
-在正式接入 `backend` 之前，需在第一节解决现有代码的以下问题：
+在接入 `backend` 之前，已于第一节（`diyijie`）完成以下底层改造：
 
-1. **修复 P2P 整链同步消息名不匹配**：`P2p.js` 中解构的 `REQUEST_BLOCKCHAIN` / `RECEIVE_BLOCKCHAIN` 与 `messages-type.js` 定义的 `REQUEST_LATEST_BLOCKCHAIN` / `RECEIVE_LATEST_BLOCKCHAIN` 不一致。
-2. **修复 HTTP `/addPeer` 传参问题**：`cli.js` 中调用 `p2p.connectToPeer(req.body.peer)` 缺少 `port` 参数。
-3. **修复 `calculateHash` 对象拼接问题**：目前用 `+` 拼接字段，传入 JSON 对象会退化为 `"[object Object]"`，需改为稳定的 JSON 序列化。
-4. **增强启动与存储方式**：支持命令行参数直接启动指定角色端口（上课时分 3 个终端分别启动），并将链账本持久化到本地 JSON 文件。
+1. **已修复 P2P 整链同步消息名不匹配**：统一使用 `REQUEST_LATEST_BLOCKCHAIN` / `RECEIVE_LATEST_BLOCKCHAIN`，并将粘包拆分从 `}{` 改为 `\n`（NDJSON）。
+2. **已修复 HTTP `/addPeer` 传参问题**：独立抽离为 `jiedianFuwu.js`，兼容 `{ host, port }` 与 `{ peer: "host:port" }`。
+3. **已修复 `calculateHash` 对象拼接问题**：改用带分隔符的 `JSON.stringify(data)` 稳定序列化，并同步更新创世区块合法哈希。
+4. **已实现多终端参数启动与持久化**：支持 `--juese` / `--p2p` / `--api` / `--peers` 分 3 个终端启动；新增 `bendiCunchu.js` 将账本持久化至 `data/chain-<端口>.json`；新增第 4 终端交互录入脚本 `shuruShanglian.js` 辅助演示。
 
 ---
 
-## 6. 接口规划概览（待后续分节落地）
+## 6. 接口规划概览
 
-### 6.1 区块链节点端（`blockchaindemo`，沿用并扩展既有契约）
+### 6.1 区块链节点端（`blockchaindemo`，第一节已实现）
 
-* `GET /nodeinfo`：查看当前节点角色、端口、块高
+* `GET /nodeinfo`：查看当前节点角色、端口、块高、最新哈希、链是否有效与邻居数
 * `GET /blocks`：获取本地完整区块链
-* `GET /validate`：校验证明链完整性
+* `GET /validate`：校验整链完整性并定位出错区块索引
 * `POST /mineBlock`：将结构化溯源事件打包挖矿并广播全网
 * `GET /peers` / `POST /addPeer`：查看与连接其他港口节点
+* `POST /sync`：主动向邻居节点发起同步（用于本地账本异常时恢复）
 
 ### 6.2 业务后端（`backend`，按中文全拼约定设计）
 

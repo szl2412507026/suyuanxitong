@@ -10,44 +10,48 @@
 
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
-| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 文档就绪 |
-| 第一节 (`diyijie`) | `diyijie.md` | `blockchaindemo` | 修复现有链端 Bug，支持结构化溯源数据、本地 JSON 持久化与分 3 终端参数启动 | ⬜ 未开始 |
+| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 已完成 |
+| 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步已实测通过 | 🚧 编码完成 / 待收尾 |
 | 第二节 (`dierjie`) | `dierjie.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装 | ⬜ 未开始 |
 | 第三节 (`disanjie`) | `disanjie.md` | `backend` + `blockchaindemo` | 实现电子单证上传存证（链上 Hash + 链下原件）及 Ed25519 角色数字签名防伪 | ⬜ 未开始 |
 | 第四节 (`disijie`) | `disijie.md` | `backend` | 实现按溯源码聚合时间轴、单证篡改核验接口、多节点账本一致性巡检 | ⬜ 未开始 |
-| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 初始化 React + Vite 前端框架，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
+| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 React 侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
 | 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 开发消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路联调 | ⬜ 未开始 |
-| 结课部署 | `bushubuzhou.md` | 全项目 | 编写多节点一键启动脚本与课堂攻防演示剧本（正常流转、单证篡改、节点纠偏） | ⬜ 未开始 |
+| 结课部署 | `bushubuzhou.md` | 全项目 | 整理分 3 终端与前后端联调启动顺序、四大课堂演示剧本 | ⬜ 未开始 |
 
 ---
 
 ## 各节详细清单
 
-### 课前准备与前奏（文档已完成，待学生实操 `npm install`）
+### 课前准备与前奏（已完成）
 
 - [x] 建立 `blockchaindemo/`、`backend/`、`frontend/` 三端目录骨架
 - [x] 配置根目录 [.gitignore](file:///D:/benkenshengxm/suyuanxitong/.gitignore)
 - [x] 编写技术方案 [jishufangan.md](file:///D:/benkenshengxm/suyuanxitong/jishufangan.md)
 - [x] 编写进度总表 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md)
 - [x] 编写零基础建项目指南 [qianzou.md](file:///D:/benkenshengxm/suyuanxitong/qianzou.md)
-- [ ] 完成 `blockchaindemo`、`backend`、`frontend` 三端 `npm install`
+- [x] 完成 `blockchaindemo`、`backend`（`express` / `cors` / `multer`）、`frontend`（Vite + React + `react-router-dom`）三端 `npm install`
 
 ---
 
 ### 第一节：区块链端重构与多节点互通（`diyijie`）
 
-- [ ] 修复 `P2p.js` 消息类型名不一致导致全链同步失效的 Bug
-- [ ] 修复 `cli.js` 中 `/addPeer` 缺少 `port` 参数的 Bug，并将 TCP 粘包分隔符优化为 `\n`
-- [ ] 修复 `Blockchain.js` 中 `calculateHash` 对象拼接为 `[object Object]` 的问题
-- [ ] 增加本地区块链 JSON 持久化（`data/chain-<port>.json`）与整链校验接口 `GET /validate`
-- [ ] 支持命令行参数/环境变量直接启动多个港口节点并自动组网
-- [ ] 留存第一节代码快照并编写 `diyijie.md`
+- [x] 修复 `P2p.js` 消息类型名不一致导致全链同步失效的 Bug
+- [x] 拆出 `jiedianFuwu.js` 并修复 `/addPeer` 缺少 `port` 参数的 Bug，并将 TCP 粘包分隔符优化为 `\n`
+- [x] 修复 `Blockchain.js` 中 `calculateHash` 对象拼接为 `[object Object]` 的问题（同步更新 `Block.genesis`）
+- [x] 增加本地区块链 JSON 持久化（`bendiCunchu.js`、`data/chain-<port>.json`）与整链校验接口 `GET /validate`、同步恢复接口 `POST /sync`
+- [x] 支持命令行参数直接启动多个港口节点并自动组网（`node:gongyingshang` / `node:wuliu` / `node:haiguan`）
+- [x] 新增第 4 终端问答录入工具 `shuruShanglian.js`（`npm run shuru`），编写 [diyijie.md](file:///D:/benkenshengxm/suyuanxitong/diyijie.md) 与测试手册 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md)
+- [x] 实测完成 3 节点 P2P 互连与 `FTP-2026-0001` 三环节（`chuchang_beian` → `baoshui_ruku` → `haiguan_fangxing`）上链同步，`chain-2727/2728/2729.json` 均达 4 个区块且最新哈希一致
+- [ ] 完成本地账本篡改检测与 `/sync` 自动纠偏实验确认（按 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md) 测试 2）
+- [ ] 留存第一节代码快照到 `blockchaindemo/snapshots/diyijie/`
 
 ---
 
 ### 第二节：业务后端骨架与链下档案管理（`dierjie`）
 
-- [ ] 整理 `backend` 基础目录结构（已于前奏完成 `express`、`cors`、`multer` 安装）
+- [x] 安装 `backend` 依赖（`express`、`cors`、`multer` 已于前奏完成）
+- [ ] 整理 `backend` 基础目录结构
 - [ ] 定义自贸港贸易角色配置（`gongyingshang` / `wuliu` / `haiguan`）与对应链节点路由映射
 - [ ] 实现商品批次档案的创建与列表查询（链下 JSON 存储，生成唯一溯源码 `suyuanMa`）
 - [ ] 封装链节点 HTTP 客户端，打通 `backend -> blockchaindemo` 通信
@@ -75,8 +79,9 @@
 
 ### 第五节：React 前端工作台与业务录入页（`diwujie`）
 
+- [x] 使用 Vite 初始化 `frontend`（React 19 + `react-router-dom` 7）并完成基础依赖安装
 - [ ] 编写 `diwujieguihua.md`（页面结构、路由与 API 对接规划）
-- [ ] 初始化 `frontend`（React + Vite）并搭建统一侧边栏布局
+- [ ] 搭建统一侧边栏布局与公共样式前缀
 - [ ] 开发“联盟链与港口节点监控页”（展示 3 节点状态、区块列表、载荷详情、链校验指示灯）
 - [ ] 开发“自贸港流转与存证录入台”（切换角色身份、选择商品批次、上传单证并一键上链）
 - [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并留存快照
