@@ -11,7 +11,7 @@
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
 | 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 已完成 |
-| 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步已实测通过 | 🚧 编码完成 / 待收尾 |
+| 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成（待可选快照） |
 | 第二节 (`dierjie`) | `dierjie.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装 | ⬜ 未开始 |
 | 第三节 (`disanjie`) | `disanjie.md` | `backend` + `blockchaindemo` | 实现电子单证上传存证（链上 Hash + 链下原件）及 Ed25519 角色数字签名防伪 | ⬜ 未开始 |
 | 第四节 (`disijie`) | `disijie.md` | `backend` | 实现按溯源码聚合时间轴、单证篡改核验接口、多节点账本一致性巡检 | ⬜ 未开始 |
@@ -43,8 +43,8 @@
 - [x] 支持命令行参数直接启动多个港口节点并自动组网（`node:gongyingshang` / `node:wuliu` / `node:haiguan`）
 - [x] 新增第 4 终端问答录入工具 `shuruShanglian.js`（`npm run shuru`），编写 [diyijie.md](file:///D:/benkenshengxm/suyuanxitong/diyijie.md) 与测试手册 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md)
 - [x] 实测完成 3 节点 P2P 互连与 `FTP-2026-0001` 三环节（`chuchang_beian` → `baoshui_ruku` → `haiguan_fangxing`）上链同步，`chain-2727/2728/2729.json` 均达 4 个区块且最新哈希一致
-- [ ] 完成本地账本篡改检测与 `/sync` 自动纠偏实验确认（按 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md) 测试 2）
-- [ ] 留存第一节代码快照到 `blockchaindemo/snapshots/diyijie/`
+- [x] 完成本地账本篡改检测与 `/sync` 自动纠偏实验确认（按 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md) 测试 2）
+- [ ] （可选）留存第一节代码快照到 `blockchaindemo/snapshots/diyijie/`
 
 ---
 
