@@ -25,7 +25,8 @@
 | **新建** | `backend/luyou/shangpinLuyou.js` | 跨境商品批次档案创建与查询路由 |
 | **新建** | `backend/luyou/suyuanLuyou.js` | 流转事件基础校验与按角色路由上链接口 |
 | **新建** | `backend/index.js` | Express 入口装配、CORS 与路由挂载（监听 `4000` 端口） |
-| **更新** | [backend/package.json](file:///D:/benkenshengxm/suyuanxitong/backend/package.json) | 在 `scripts` 中增加 `"start": "node ./index.js"` |
+| **新建** | `backend/ceshiBackend.js` | 交互式业务后端测试工具（`npm run ceshi`，含建档、上链与 404/403 拦截测试） |
+| **更新** | [backend/package.json](file:///D:/benkenshengxm/suyuanxitong/backend/package.json) | 在 `scripts` 中增加 `"start"` 和 `"ceshi"` 脚本 |
 | **删除** | 无 | 保留原有依赖配置 |
 
 > 注：运行后会在 `backend/data/` 下自动生成 `shangpin.json`（已在根目录 `.gitignore` 忽略）。
@@ -495,49 +496,37 @@ app.listen(fuwuDuankou, () => {
 
 ### 5.2 更新 `backend/package.json`
 
-在 `scripts` 中增加 `"start": "node ./index.js"`：
+在 `scripts` 中增加 `"start"` 和 `"ceshi"` 脚本：
 
 ```json
   "scripts": {
     "start": "node ./index.js",
+    "ceshi": "node ./ceshiBackend.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
 ```
 
+### 5.3 新建交互式测试脚本 `backend/ceshiBackend.js`
+
+为避免课堂在 CMD 里手敲大量带转义的 `curl` 测试 `POST` 接口，新建交互测试工具（完整代码见 [ceshiBackend.js](file:///D:/benkenshengxm/suyuanxitong/backend/ceshiBackend.js)），支持菜单一键巡检节点、建档商品、按角色上链以及验证 `404`/`403` 拦截。
+
 ---
 
-## 六、 第 4 终端联调与课堂验收实验
+## 六、 第 4/5 终端联调与课堂验收实验
 
 ### 准备工作：保持 3 个区块链节点运行
 
 三个终端分别运行 `npm run node:gongyingshang`、`npm run node:wuliu`、`npm run node:haiguan`。
 
-### 启动业务后端（第 4 个终端）
+### 启动业务后端与测试工具
 
-```cmd
-cd /d D:\benkenshengxm\suyuanxitong\backend
-chcp 65001
-npm start
-```
-
-看到打印 `业务后端已启动: http://127.0.0.1:4000` 即启动成功。
-
-### 验收测试清单（浏览器 + Postman/Apifox/CMD）
-
-1. **后端巡检 3 个链节点**：浏览器访问 `http://127.0.0.1:4000/api/jiedian/zhuangtai`，应返回 3 个节点都在线且 `quanwangYizhi: true`。
-2. **商品建档（链下 JSON）**：发送 `POST http://127.0.0.1:4000/api/shangpin`：
-   ```json
-   {
-     "shangpinBianma": "MILK-AU-900G",
-     "shangpinMingcheng": "澳洲进口成人奶粉",
-     "yuanchandi": "澳大利亚墨尔本"
-   }
-   ```
-   后端自动生成 `suyuanMa`（如 `FTP-2026-0001`）并存入 `backend/data/shangpin.json`。
-3. **测试业务校验拦截（重点演示！）**：
-   - **未建档拦截**：发 `POST /api/suyuan/shijian`，故意传一个不存在的 `suyuanMa: "FAKE-999"` → 返回 `404`。
-   - **角色越权拦截**：发 `POST /api/suyuan/shijian`，传 `caozuoJuese: "wuliu"`、`huanjie: "haiguan_fangxing"` → 返回 `403 无权提交`。
-4. **正常全链路出块**：依次用 `gongyingshang`（`chuchang_beian`）→ `wuliu`（`baoshui_ruku`）→ `haiguan`（`haiguan_fangxing`）调用 `POST /api/suyuan/shijian`，观察 3 个区块链窗口自动按角色出块并全网同步！
+详细逐项测试步骤见 [backendceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/backendceshiqkl.md)：
+1. 第 4 个终端切到 `backend/` 执行 `npm start`（监听 `4000` 端口）。
+2. 第 5 个终端切到 `backend/` 执行 `npm run ceshi`，依次验证：
+   - 巡检 3 个链节点在线与一致性；
+   - 建档生成 `suyuanMa` 并持久化至 `backend/data/shangpin.json`；
+   - 未建档（`404`）和角色越权（`403`）拦截；
+   - `gongyingshang` → `wuliu` → `haiguan` 经后端路由正常出块并全网同步。
 
 ---
 
