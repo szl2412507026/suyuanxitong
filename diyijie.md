@@ -669,17 +669,17 @@ function qidongJiedianFuwu({ apiDuankou, jiedianJuese, blockchain, p2p }) {
 
     // 挖出新区块并向 P2P 网络广播（支持传入字符串或结构化溯源 JSON）
     app.post('/mineBlock', (req, res) => {
-        const { data } = req.body;
+        const { data } = req.body || {};
         if (data === undefined || data === null || data === '') {
             res.status(400).send({ error: '缺少区块 data 参数' });
             return;
         }
 
         try {
-            const xinqukuai = blockchain.mine(data);
+            const xinQukuai = blockchain.mine(data);
             p2p.broadcastLatest();
-            console.log('+++++++++++', `[${jiedianJuese}] 挖矿出块并广播 #${xinqukuai.index}`);
-            res.send(xinqukuai);
+            console.log('+++++++++++', `[${jiedianJuese}] 挖矿出块并广播 #${xinQukuai.index}`);
+            res.send(xinQukuai);
         } catch (err) {
             console.log('=-=-=-=-=-=', '挖矿出块失败:', err.message);
             res.status(500).send({ error: err.message });
@@ -698,23 +698,25 @@ function qidongJiedianFuwu({ apiDuankou, jiedianJuese, blockchain, p2p }) {
 
     // 连接新的 P2P 邻居节点（兼容 { host, port } 和 { peer: "127.0.0.1:2728" }）
     app.post('/addPeer', (req, res) => {
-        let mubiaoHost = req.body.host;
-        let mubiaoPort = req.body.port;
+        const qingqiuTi = req.body || {};
+        let mubiaoHost = qingqiuTi.host;
+        let mubiaoPort = qingqiuTi.port;
 
-        if (!mubiaoHost && typeof req.body.peer === 'string' && req.body.peer.includes(':')) {
-            const [dizhi, duankou] = req.body.peer.split(':');
+        if (!mubiaoHost && typeof qingqiuTi.peer === 'string' && qingqiuTi.peer.includes(':')) {
+            const [dizhi, duankou] = qingqiuTi.peer.split(':');
             mubiaoHost = dizhi;
             mubiaoPort = duankou;
         }
 
-        if (!mubiaoHost || !mubiaoPort) {
+        const duankouShuzi = Number(mubiaoPort);
+        if (!mubiaoHost || !Number.isInteger(duankouShuzi) || duankouShuzi <= 0) {
             res.status(400).send({ error: '请传入有效的 host 和 port（或 peer: "host:port"）' });
             return;
         }
 
         try {
-            p2p.connectToPeer(mubiaoHost, Number(mubiaoPort));
-            res.send({ message: `正在连接 ${mubiaoHost}:${mubiaoPort}` });
+            p2p.connectToPeer(mubiaoHost, duankouShuzi);
+            res.send({ message: `正在连接 ${mubiaoHost}:${duankouShuzi}` });
         } catch (err) {
             res.status(400).send({ error: err.message });
         }
@@ -730,9 +732,11 @@ function qidongJiedianFuwu({ apiDuankou, jiedianJuese, blockchain, p2p }) {
         res.send({ message: '已向邻居节点发送同步请求，请稍后刷新查看区块状态' });
     });
 
-    app.listen(apiDuankou, () => {
+    const httpFuwu = app.listen(apiDuankou, () => {
         console.log('+-+-+-+-+-+-+-+-+', `[${jiedianJuese}] HTTP API 已启动: http://127.0.0.1:${apiDuankou}`);
     });
+
+    return httpFuwu;
 }
 
 module.exports = { qidongJiedianFuwu };
@@ -901,7 +905,8 @@ npm run shuru
 
 ---
 
-## 七、 本节收尾
+## 七、 本节当前进度与收尾
 
-1. 将本节改动后的核心文件留存一份到 `blockchaindemo/snapshots/diyijie/`（供学生课后对照对比）。
-2. 在 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 中勾选第一节各项任务，准备进入 **第二节（`dierjie`）：搭建 `backend` 业务后端**。
+1. **已完成**：本节全部代码改造已完成，3 节点组网、`FTP-2026-0001` 三环节接力上链同步（实验 2）以及本地账本篡改与 `/sync` 自动纠偏（实验 3）均已实测通过（测试操作详见 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md)）。
+2. **可选留档**：如需教学对照版，可将当前 `blockchaindemo/` 核心源码留存一份到 `blockchaindemo/snapshots/diyijie/`。
+3. 在 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 同步状态后，即可进入 **第二节（`dierjie`）：搭建 `backend` 业务后端**。
