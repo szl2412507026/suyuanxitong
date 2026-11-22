@@ -13,7 +13,7 @@
 | 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 已完成 |
 | 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成（待可选快照） |
 | 第二节 (`dierjie`) | `dierjie.md`、`backendceshiqkl.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，8 项联调测试全部通过 | ✅ 已完成 |
-| 第三节 (`disanjie`) | `disanjie.md` | `backend` + `blockchaindemo` | 实现电子单证上传存证（链上 Hash + 链下原件）及 Ed25519 角色数字签名防伪 | ⬜ 未开始 |
+| 第三节 (`disanjie`) | `disanjie.md` | `backend` + `blockchaindemo` | 实现电子单证上传存证（链上 Hash + 链下原件）及 Ed25519 角色数字签名防伪与链端验签 | 🚧 编码完成 / 待联调实测 |
 | 第四节 (`disijie`) | `disijie.md` | `backend` | 实现按溯源码聚合时间轴、单证篡改核验接口、多节点账本一致性巡检 | ⬜ 未开始 |
 | 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 React 侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
 | 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 开发消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路联调 | ⬜ 未开始 |
@@ -63,10 +63,12 @@
 
 ### 第三节：电子单证存证与角色数字签名（`disanjie`）
 
-- [ ] 实现电子单证（原产地证/报关单/质检报告）上传接口与 SHA-256 指纹提取
-- [ ] 引入 Node 原生 `crypto`（Ed25519）生成角色密钥对，实现流转事件签名
-- [ ] 实现流转上链接口：签名校验 + 角色权限校对（如放行环节仅限 `haiguan`）+ 推送对应节点出块并 P2P 广播
-- [ ] 留存第三节代码快照并编写 `disanjie.md`
+- [x] 实现电子单证（原产地证/报关单/质检报告）上传接口（`backend/luyou/danzhengLuyou.js`）与 SHA-256 指纹提取
+- [x] 引入 Node 原生 `crypto`（Ed25519）生成角色密钥对（`backend/gongju/qianmingGongju.js`），实现流转事件签名并同步公钥白名单给链端
+- [x] 实现链端独立验签与角色权限校对（`blockchaindemo/qianmingJiaoyan.js`、更新 `jiedianFuwu.js`、`Blockchain.js`）并升级 `suyuanLuyou.js` 与 `ceshiBackend.js`
+- [x] 编写 [disanjie.md](file:///D:/benkenshengxm/suyuanxitong/disanjie.md)
+- [ ] 完成第三节三节点 + 业务后端端到端联调实测（单证存证、带签名上链、防伪造 403 拦截）
+- [ ] （可选）留存第三节代码快照
 
 ---
 

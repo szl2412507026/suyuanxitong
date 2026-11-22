@@ -25,8 +25,10 @@ const jueseXuanxiang = {
     }
 };
 
-// 记住最近一次建档的商品溯源码，方便下一步直接回车复用
+// 记住最近一次建档的商品溯源码与最近一次上传的单证指纹，方便下一步直接回车复用
 let zuijinSuyuanMa = 'FTP-2026-0001';
+let zuijinDanzhengMingcheng = '';
+let zuijinDanzhengHash = '';
 
 /**
  * 询问单个字段输入，直接回车则使用默认值
@@ -168,6 +170,14 @@ async function tijiaoSuyuanShijian(duihua) {
         beizhu
     };
 
+    if (zuijinDanzhengHash) {
+        const fujia = (await duihua.question(`是否附带最近上传的单证 ${zuijinDanzhengMingcheng}？(Y/n，默认 Y): `)).trim().toLowerCase();
+        if (fujia !== 'n' && fujia !== 'no') {
+            qingqiuTi.danzhengMingcheng = zuijinDanzhengMingcheng;
+            qingqiuTi.danzhengHash = zuijinDanzhengHash;
+        }
+    }
+
     console.log('\n+-+-+-+-+-+', '即将发送给业务后端 POST /api/suyuan/shijian 的数据：');
     console.log(JSON.stringify(qingqiuTi, null, 2));
 
@@ -225,6 +235,89 @@ async function ceshiYewuLanjie() {
 }
 
 /**
+ * [6] 上传模拟电子单证（链下存原件 + 提取 SHA-256 指纹）
+ */
+async function shangchuanMoniDanzheng(duihua) {
+    console.log('\n---------- 上传模拟电子单证存证 ----------');
+    const wenjianMing = await xunwenZiduan(duihua, '请输入单证文件名', 'haiguan_baoguandan.txt');
+    const wenjianNeirong = await xunwenZiduan(
+        duihua,
+        '请输入模拟单证文本内容',
+        `自贸港进口报关单 | 溯源码: ${zuijinSuyuanMa} | 结论: 检疫合格准予放行`
+    );
+
+    try {
+        const biaodan = new FormData();
+        const wenjianBlob = new Blob([wenjianNeirong], { type: 'text/plain;charset=utf-8' });
+        biaodan.append('wenjian', wenjianBlob, wenjianMing);
+
+        const xiangying = await fetch(`${houduanDizhi}/api/danzheng/shangchuan`, {
+            method: 'POST',
+            body: biaodan
+        });
+        const shuju = await xiangying.json();
+
+        if (!xiangying.ok) {
+            console.log('=-=-=-=-=-=', `单证上传失败 (${xiangying.status}):`, shuju.cuowu);
+            return;
+        }
+
+        zuijinDanzhengMingcheng = shuju.shuju.danzhengMingcheng;
+        zuijinDanzhengHash = shuju.shuju.danzhengHash;
+        console.log('+++++++++++', '单证存证成功！已记住指纹，下一步选菜单 [4] 可直接附带上链');
+        console.log(JSON.stringify(shuju.shuju, null, 2));
+    } catch (err) {
+        console.log('=-=-=-=-=-=', '单证上传请求失败:', err.message);
+    }
+}
+
+/**
+ * [7] 绕过后端直连链节点防伪造攻防测试（无签名 / 伪造签名均应被链端 403 拒收）
+ */
+async function ceshiLianduanFangweizao() {
+    console.log('\n*-*-*-*------****----- 链端防绕过 / 防伪造攻防测试 -----');
+    const haiguanJiedian = 'http://127.0.0.1:3003/mineBlock';
+
+    try {
+        // 攻防 A：绕过后端直接发一条无签名海关放行给 3003 节点
+        const resA = await fetch(haiguanJiedian, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                data: {
+                    suyuanMa: zuijinSuyuanMa,
+                    caozuoJuese: 'haiguan',
+                    huanjie: 'haiguan_fangxing',
+                    didian: '伪造地点'
+                }
+            })
+        });
+        const dataA = await resA.json();
+        console.log(`[攻防A - 无签名直连链端] 状态码: ${resA.status} (预期 403) | 返回: ${dataA.error}`);
+
+        // 攻防 B：携带伪造的公钥与假签名直连 3003 节点
+        const resB = await fetch(haiguanJiedian, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                data: {
+                    suyuanMa: zuijinSuyuanMa,
+                    caozuoJuese: 'haiguan',
+                    huanjie: 'haiguan_fangxing',
+                    didian: '伪造地点',
+                    gongyao: 'FAKE_PUBLIC_KEY',
+                    qianming: 'FAKE_SIGNATURE'
+                }
+            })
+        });
+        const dataB = await resB.json();
+        console.log(`[攻防B - 假公钥/假签名直连链端] 状态码: ${resB.status} (预期 403) | 返回: ${dataB.error}`);
+    } catch (err) {
+        console.log('=-=-=-=-=-=', '直连链节点测试失败（请确认 3003 节点已启动）:', err.message);
+    }
+}
+
+/**
  * 交互主菜单循环
  */
 async function zhuxunhuan() {
@@ -237,8 +330,10 @@ async function zhuxunhuan() {
             console.log('[1] 巡检 3 个区块链节点状态');
             console.log('[2] 登记跨境商品批次档案 (建档)');
             console.log('[3] 查看已登记的商品档案列表');
-            console.log('[4] 提交角色流转事件并路由上链');
-            console.log('[5] 测试业务规则拦截 (404未建档 / 403角色越权)');
+            console.log('[4] 提交角色流转事件并路由上链 (自动Ed25519签名)');
+            console.log('[5] 测试后端业务拦截 (404未建档 / 403角色越权)');
+            console.log('[6] 上传模拟电子单证并提取 SHA-256 指纹');
+            console.log('[7] 测试链端防绕过/防伪造签名拦截 (直连3003预期403)');
             console.log('[0] 退出');
 
             const xuanxiang = (await duihua.question('请选择操作 (默认 1): ')).trim() || '1';
@@ -253,6 +348,10 @@ async function zhuxunhuan() {
                 await tijiaoSuyuanShijian(duihua);
             } else if (xuanxiang === '5') {
                 await ceshiYewuLanjie();
+            } else if (xuanxiang === '6') {
+                await shangchuanMoniDanzheng(duihua);
+            } else if (xuanxiang === '7') {
+                await ceshiLianduanFangweizao();
             } else if (xuanxiang === '0') {
                 console.log('----------', '已退出业务后端测试工具');
                 break;

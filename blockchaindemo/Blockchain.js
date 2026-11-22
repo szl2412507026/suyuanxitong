@@ -4,6 +4,8 @@ const Block = require('./Block.js');
 const crypto = require('crypto');
 // 引入本地账本持久化工具
 const { syDuquQukuailian, syBaocunQukuailian } = require('./bendiCunchu.js');
+// 引入链端 Ed25519 数字签名校验工具
+const { syJiaoyanShijianQianming } = require('./qianmingJiaoyan.js');
 
 // 创建区块链类 --- 管理整个区块链的核心类
 class Blockchain {
@@ -142,6 +144,11 @@ class Blockchain {
         }
         if (!this.isValidHashDifficulty(nextBlockHash)) {
             return `区块 #${nextBlock.index} 不满足工作量证明难度要求`;
+        }
+        // 对带签名的业务区块执行 Ed25519 签名与角色权限重验（同时兼容历史无签名旧块）
+        const qianmingCuowu = syJiaoyanShijianQianming(nextBlock.data, false);
+        if (qianmingCuowu) {
+            return `区块 #${nextBlock.index} 签名校验失败: ${qianmingCuowu}`;
         }
         return null;
     }

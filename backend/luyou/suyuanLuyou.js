@@ -2,15 +2,16 @@ const express = require('express');
 const { juesePeizhi, huanjieMingchengBiao } = require('../peizhi/juesePeizhi.js');
 const { syDuquJson } = require('../gongju/bendiShuju.js');
 const { syQingqiuJiedian } = require('../gongju/qukuailianKehu.js');
+const { syQianmingShijian } = require('../gongju/qianmingGongju.js');
 const { shangpinWenjian } = require('./shangpinLuyou.js');
 
 /**
- * 创建跨境溯源流转路由（第二节基础版：校验建档与角色权限后路由上链）
+ * 创建跨境溯源流转路由（第三节：支持单证指纹与 Ed25519 角色数字签名后路由上链）
  */
 function chuangjianSuyuanLuyou() {
     const luyou = express.Router();
 
-    // 提交一条流转事件并路由到对应角色的区块链节点出块
+    // 提交一条流转事件：校验建档与权限 -> 角色私钥签名 -> 路由到对应链节点出块
     luyou.post('/shijian', async (req, res) => {
         const qingqiuTi = req.body || {};
         const suyuanMa = (qingqiuTi.suyuanMa || '').trim();
@@ -18,6 +19,8 @@ function chuangjianSuyuanLuyou() {
         const huanjie = (qingqiuTi.huanjie || '').trim();
         const didian = (qingqiuTi.didian || '').trim();
         const beizhu = (qingqiuTi.beizhu || '').trim();
+        const danzhengMingcheng = (qingqiuTi.danzhengMingcheng || '').trim();
+        const danzhengHash = (qingqiuTi.danzhengHash || '').trim();
 
         if (!suyuanMa || !caozuoJuese || !huanjie || !didian) {
             res.status(400).send({ cuowu: 'suyuanMa、caozuoJuese、huanjie、didian 均为必填项' });
@@ -48,8 +51,8 @@ function chuangjianSuyuanLuyou() {
             return;
         }
 
-        // 4. 组装标准溯源事件载荷
-        const suyuanShijian = {
+        // 4. 组装标准溯源事件载荷（包含可选单证存证指纹）
+        const yuanshiShijian = {
             shijianBianhao: `EVT-${Date.now()}`,
             suyuanMa: shangpinXinxi.suyuanMa,
             shangpinBianma: shangpinXinxi.shangpinBianma,
@@ -58,20 +61,32 @@ function chuangjianSuyuanLuyou() {
             huanjieMingcheng: huanjieMingchengBiao[huanjie] || huanjie,
             caozuoJuese,
             didian,
+            danzhengMingcheng,
+            danzhengHash,
             beizhu,
             shijianchuo: Date.now()
         };
 
-        // 5. 路由请求到对应角色节点的 /mineBlock 出块并广播全网
+        // 5. 使用对应角色的 Ed25519 私钥签名，附带 gongyao 与 qianming
+        let yiqianmingShijian;
+        try {
+            yiqianmingShijian = syQianmingShijian(caozuoJuese, yuanshiShijian);
+        } catch (err) {
+            console.log('=-=-=-=-=-=', '生成事件数字签名失败:', err.message);
+            res.status(500).send({ cuowu: `生成数字签名失败: ${err.message}` });
+            return;
+        }
+
+        // 6. 路由请求到对应角色节点的 /mineBlock 出块并广播全网
         try {
             const xinQukuai = await syQingqiuJiedian(dangqianJuesePeizhi.apiDizhi, '/mineBlock', {
                 method: 'POST',
-                body: { data: suyuanShijian }
+                body: { data: yiqianmingShijian }
             });
 
-            console.log('+++++++++++', `流转事件已通过 [${caozuoJuese}] 节点上链，区块 #${xinQukuai.index}`);
+            console.log('+++++++++++', `带签名流转事件已通过 [${caozuoJuese}] 节点上链，区块 #${xinQukuai.index}`);
             res.status(201).send({
-                xiaoxi: '溯源流转事件上链成功',
+                xiaoxi: '溯源流转事件（含数字签名）上链成功',
                 shanglianJiedian: dangqianJuesePeizhi.apiDizhi,
                 qukuai: xinQukuai
             });

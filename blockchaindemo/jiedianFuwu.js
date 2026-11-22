@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { syJiaoyanShijianQianming } = require('./qianmingJiaoyan.js');
 
 /**
  * 启动区块链节点的 HTTP API 服务，供业务后端和调试工具调用
@@ -34,11 +35,19 @@ function qidongJiedianFuwu({ apiDuankou, jiedianJuese, blockchain, p2p }) {
         res.send(jiaoyanJieguo);
     });
 
-    // 挖出新区块并向 P2P 网络广播（支持传入字符串或结构化溯源 JSON）
+    // 挖出新区块并向 P2P 网络广播（支持传入字符串或结构化溯源 JSON，白名单启用时强制验签）
     app.post('/mineBlock', (req, res) => {
         const { data } = req.body || {};
         if (data === undefined || data === null || data === '') {
             res.status(400).send({ error: '缺少区块 data 参数' });
+            return;
+        }
+
+        // 链端独立校验业务事件的 Ed25519 数字签名与角色权限，防止绕过业务后端伪造
+        const qianmingCuowu = syJiaoyanShijianQianming(data, true);
+        if (qianmingCuowu) {
+            console.log('=-=-=-=-=-=', `[${jiedianJuese}] 链端拦截非法上链:`, qianmingCuowu);
+            res.status(403).send({ error: qianmingCuowu });
             return;
         }
 
