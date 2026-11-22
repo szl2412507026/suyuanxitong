@@ -1,7 +1,7 @@
 # 集成测试用例与实测报告（ceshiyongli）
 
-> **最新测试时间**：2026-11-22 23:49  
-> **测试范围**：第一节（`blockchaindemo` 3 个港口节点）+ 第二节（`backend` 基础后端）+ 第三节（电子单证存证、Ed25519 数字签名与链端 403 验签）+ 前端铺路增强接口（单证原件下载、节点篡改定位与一键同步）  
+> **最新测试时间**：2026-11-23 00:19  
+> **测试范围**：第一节（`blockchaindemo` 3 个港口节点）+ 第二节（`backend` 基础后端）+ 第三节（电子单证存证、Ed25519 数字签名与链端 403 验签）+ 第四节（全链时间轴聚合、单证原件防伪验真、篡改节点自动降级读取）  
 > **环境清理**：测试脚本运行于系统临时目录，测试完成后已关闭全部测试进程并无痕恢复原始 `blockchaindemo/data/chain-*.json`（4 个区块）与 `backend/` 初始目录（已清除临时 `keys/`、`uploads/`、`data/`），未污染项目文件。
 
 ---
@@ -45,8 +45,19 @@
 
 ---
 
-## 四、 补充说明
+## 四、 第四节溯源聚合与单证验真端到端测试结果（4/4 全部通过）
 
-1. **累计测试情况**：目前累计完成 **14/14 项端到端自动化用例**（`TC-01` ~ `TC-14`），覆盖第一节链端、第二节业务后端、第三节单证存证与 Ed25519 跨端验签，以及前端铺路增强接口。
-2. **交互脚本说明**：`backend/ceshiBackend.js` 已通过 `node -c` 语法检查，其背后调用的 `/api/jiedian/zhuangtai`、`/api/shangpin`、`/api/suyuan/shijian`、`/api/danzheng/shangchuan` 与链端 `/mineBlock` 防伪造拦截接口均已由上述 `TC-01` ~ `TC-12` 实测通过。
-3. **下一步**：可按 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 推进 **第四节（`disijie`）：溯源聚合时间轴查询（`GET /api/suyuan/:suyuanMa`）与单证原件验真（`POST /api/danzheng/heyan`）**。
+| 用例编号 | 用例名称 | 测试操作与输入 | 预期结果 | 实测结果 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| **TC-15** | 历史无签名区块兼容与未知溯源码 404 | ① 查询 `GET /api/suyuan/FTP-2026-0001`（第一节无签名旧块）；② 查询 `GET /api/suyuan/NOT-EXIST-999` | ① 正常聚合 3 条历史记录且标记 `youQianming=false`；② 返回 `404` | `FTP-2026-0001` 成功聚合 3 条历史记录（`youQianming=false`、`qianmingYouxiao=null`、`lianYouxiao=true`）；不存在溯源码返回 `404` | ✅ 通过 |
+| **TC-16** | 溯源全链聚合时间轴与 Ed25519 验真 | 新建 `FTP-2026-0002`，上传报关单并完成三角色签名上链，查询 `GET /api/suyuan/FTP-2026-0002` | 返回完整商品信息、按时间排序的 3 条记录、`yiQianmingShu=3`、`danzhengShu=1` | 成功聚合 3 条记录，全部 `youQianming=true` 且 `qianmingYouxiao=true`，单证指纹字段与统计数完全匹配 | ✅ 通过 |
+| **TC-17** | 电子单证原件防伪验真全分支 | 请求 `POST /api/danzheng/heyan`：① 空文件；② 原件+`FTP-2026-0002`；③ 末尾改 1 个空格+`FTP-2026-0002`；④ 原件+无存证商品 `FTP-2026-0003`；⑤ 不传 `suyuanMa` 全局查真/查伪 | ① `400`；② `yizhi`（`heyanTongguo=true`）；③ `yicuangai` 并返回双哈希；④ `wu_cunzheng`；⑤ 全局匹配 `yizhi` / 未命中 `weizhaodao` | 5 类分支全部按预期返回：空上传 `400`，原件一致 `yizhi`，改 1 个空格检出 `yicuangai` 并返回不同双哈希，无存证返回 `wu_cunzheng`，全局检索命中 `yizhi`、未知文件返回 `weizhaodao` | ✅ 通过 |
+| **TC-18** | 节点账本篡改时自动跳过异常节点 | 停掉 `haiguan`（`3003`）篡改 `chain-2729.json` 后孤立重启，调用 `GET /api/suyuan/FTP-2026-0002` 与 `GET /api/jiedian/qukuai` | 跳过校验失败的 `haiguan` 节点，自动降级从健康的 `wuliu` 节点拉取合法账本 | 时间轴与 `/qukuai` 均自动跳过异常的 `haiguan` 节点，从健康 `wuliu` 节点返回 `lianYouxiao=true` 的正确链 | ✅ 通过 |
+
+---
+
+## 五、 补充说明
+
+1. **累计测试情况**：目前累计完成 **18/18 项端到端自动化用例**（`TC-01` ~ `TC-18`），覆盖第一节链端、第二节业务后端、第三节单证存证与 Ed25519 跨端验签，以及第四节全链时间轴聚合与单证原件防伪验真。区块链端与业务后端已全部闭环通过。
+2. **交互脚本说明**：`backend/ceshiBackend.js` 已通过 `node -c` 语法检查（菜单现含 `[1]`~`[9]`），其调用的全部后端接口均已由上述 `TC-01` ~ `TC-18` 实测通过。
+3. **下一步**：可按 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 推进 **第五节（`diwujie`）：Vue 3 前端工作台与节点监控/业务录入页**。

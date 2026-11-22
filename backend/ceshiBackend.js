@@ -25,10 +25,11 @@ const jueseXuanxiang = {
     }
 };
 
-// 记住最近一次建档的商品溯源码与最近一次上传的单证指纹，方便下一步直接回车复用
+// 记住最近一次建档的商品溯源码与最近一次上传的单证信息，方便下一步直接回车复用
 let zuijinSuyuanMa = 'FTP-2026-0001';
 let zuijinDanzhengMingcheng = '';
 let zuijinDanzhengHash = '';
+let zuijinDanzhengNeirong = '';
 
 /**
  * 询问单个字段输入，直接回车则使用默认值
@@ -264,6 +265,7 @@ async function shangchuanMoniDanzheng(duihua) {
 
         zuijinDanzhengMingcheng = shuju.shuju.danzhengMingcheng;
         zuijinDanzhengHash = shuju.shuju.danzhengHash;
+        zuijinDanzhengNeirong = wenjianNeirong;
         console.log('+++++++++++', '单证存证成功！已记住指纹，下一步选菜单 [4] 可直接附带上链');
         console.log(JSON.stringify(shuju.shuju, null, 2));
     } catch (err) {
@@ -318,6 +320,74 @@ async function ceshiLianduanFangweizao() {
 }
 
 /**
+ * [8] 查询商品全链路溯源时间轴（GET /api/suyuan/:suyuanMa）
+ */
+async function chakanSuyuanShijianzhou(duihua) {
+    console.log('\n---------- 查询商品全链路溯源时间轴 ----------');
+    const suyuanMa = await xunwenZiduan(duihua, '请输入要查询的溯源码 suyuanMa', zuijinSuyuanMa);
+
+    try {
+        const { ok, status, shuju } = await qingqiuHouduan(`/api/suyuan/${encodeURIComponent(suyuanMa)}`);
+        if (!ok) {
+            console.log('=-=-=-=-=-=', `查询失败 (${status}):`, shuju.cuowu);
+            return;
+        }
+
+        console.log('+++++++++++', `商品: ${shuju.shangpinXinxi.shangpinMingcheng} (${shuju.suyuanMa}) | 数据源: ${shuju.lianZhuangtai.laiyuanMingcheng}`);
+        console.log(`链完整性: ${shuju.lianZhuangtai.lianYouxiao ? '有效' : '异常'} | 总记录: ${shuju.tongji.zongJiluShu} | 含单证: ${shuju.tongji.danzhengShu} | 已验签: ${shuju.tongji.yiQianmingShu}`);
+        shuju.shijianzhou.forEach((tiao, idx) => {
+            const qianmingBiaoji = !tiao.youQianming ? '历史无签名' : (tiao.qianmingYouxiao ? '签名有效' : '签名异常');
+            const danzhengBiaoji = tiao.danzhengHash ? `单证: ${tiao.danzhengMingcheng} (${tiao.danzhengHash.slice(0, 10)}...)` : '无单证';
+            console.log(
+                `[${idx + 1}] 区块#${tiao.qukuaiSuoyin} | ${tiao.huanjieMingcheng}(${tiao.caozuoJuese}) | ${tiao.didian} | ${qianmingBiaoji} | ${danzhengBiaoji}`
+            );
+        });
+    } catch (err) {
+        console.log('=-=-=-=-=-=', '查询时间轴请求失败:', err.message);
+    }
+}
+
+/**
+ * [9] 模拟单证原件防伪验真（对比原文一致 vs 改 1 字篡改）
+ */
+async function ceshiDanzhengHeyan(duihua) {
+    console.log('\n*-*-*-*------****----- 电子单证原件验真测试 -----');
+    const suyuanMa = (await duihua.question(`请输入溯源码 (默认 ${zuijinSuyuanMa}，输入 ALL 不限溯源码): `)).trim() || zuijinSuyuanMa;
+    const morenNeirong = zuijinDanzhengNeirong || `自贸港进口报关单 | 溯源码: ${zuijinSuyuanMa} | 结论: 检疫合格准予放行`;
+    const daijianNeirong = await xunwenZiduan(duihua, '请输入待验真文本内容 (末尾随便改1个字即可测出篡改)', morenNeirong);
+
+    try {
+        const biaodan = new FormData();
+        if (suyuanMa.toUpperCase() !== 'ALL') {
+            biaodan.append('suyuanMa', suyuanMa);
+        }
+        biaodan.append('wenjian', new Blob([daijianNeirong], { type: 'text/plain;charset=utf-8' }), zuijinDanzhengMingcheng || 'daijian_danzheng.txt');
+
+        const xiangying = await fetch(`${houduanDizhi}/api/danzheng/heyan`, {
+            method: 'POST',
+            body: biaodan
+        });
+        const shuju = await xiangying.json();
+
+        if (!xiangying.ok) {
+            console.log('=-=-=-=-=-=', `验真请求失败 (${xiangying.status}):`, shuju.cuowu);
+            return;
+        }
+
+        console.log(
+            shuju.heyanTongguo ? '+++++++++++' : '=-=-=-=-=-=',
+            `验真结果: ${shuju.heyanTongguo ? '通过' : '不通过'} [${shuju.zhuangtai}] -> ${shuju.xiaoxi}`
+        );
+        console.log('待检文件哈希:', shuju.shangchuanHash);
+        if (shuju.lianshangDanzhengLiebiao && shuju.lianshangDanzhengLiebiao.length > 0) {
+            console.log('链上存证哈希:', shuju.lianshangDanzhengLiebiao[0].danzhengHash);
+        }
+    } catch (err) {
+        console.log('=-=-=-=-=-=', '单证验真请求失败:', err.message);
+    }
+}
+
+/**
  * 交互主菜单循环
  */
 async function zhuxunhuan() {
@@ -334,6 +404,8 @@ async function zhuxunhuan() {
             console.log('[5] 测试后端业务拦截 (404未建档 / 403角色越权)');
             console.log('[6] 上传模拟电子单证并提取 SHA-256 指纹');
             console.log('[7] 测试链端防绕过/防伪造签名拦截 (直连3003预期403)');
+            console.log('[8] 查询商品全链路溯源时间轴 (含签名与单证核验)');
+            console.log('[9] 电子单证原件防伪验真 (真原件 vs 篡改对比)');
             console.log('[0] 退出');
 
             const xuanxiang = (await duihua.question('请选择操作 (默认 1): ')).trim() || '1';
@@ -352,6 +424,10 @@ async function zhuxunhuan() {
                 await shangchuanMoniDanzheng(duihua);
             } else if (xuanxiang === '7') {
                 await ceshiLianduanFangweizao();
+            } else if (xuanxiang === '8') {
+                await chakanSuyuanShijianzhou(duihua);
+            } else if (xuanxiang === '9') {
+                await ceshiDanzhengHeyan(duihua);
             } else if (xuanxiang === '0') {
                 console.log('----------', '已退出业务后端测试工具');
                 break;

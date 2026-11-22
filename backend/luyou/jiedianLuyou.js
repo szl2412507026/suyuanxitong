@@ -1,6 +1,6 @@
 const express = require('express');
 const { juesePeizhi } = require('../peizhi/juesePeizhi.js');
-const { syQingqiuJiedian } = require('../gongju/qukuailianKehu.js');
+const { syQingqiuJiedian, syHuoquJiankangQukuailian } = require('../gongju/qukuailianKehu.js');
 
 /**
  * 创建区块链节点巡检与账本读取路由
@@ -84,25 +84,19 @@ function chuangjianJiedianLuyou() {
         }
     });
 
-    // 从任意健康节点读取完整区块链账本（优先海关节点，离线时自动降级）
+    // 从任意健康节点读取完整区块链账本（优先选择整链校验通过的节点）
     luyou.get('/qukuai', async (req, res) => {
-        const chaxunShunxu = [juesePeizhi.haiguan, juesePeizhi.wuliu, juesePeizhi.gongyingshang];
-
-        for (let i = 0; i < chaxunShunxu.length; i++) {
-            const peizhi = chaxunShunxu[i];
-            try {
-                const qukuaiLiebiao = await syQingqiuJiedian(peizhi.apiDizhi, '/blocks');
-                res.send({
-                    laiyuanJiedian: peizhi.juese,
-                    qukuaiLiebiao
-                });
-                return;
-            } catch (err) {
-                console.log('----------', `节点 ${peizhi.juese} 读取失败，尝试下一节点:`, err.message);
-            }
+        try {
+            const lianShuju = await syHuoquJiankangQukuailian();
+            res.send({
+                laiyuanJiedian: lianShuju.laiyuanJiedian,
+                laiyuanMingcheng: lianShuju.laiyuanMingcheng,
+                lianYouxiao: lianShuju.lianYouxiao,
+                qukuaiLiebiao: lianShuju.qukuaiLiebiao
+            });
+        } catch (err) {
+            res.status(503).send({ cuowu: err.message });
         }
-
-        res.status(503).send({ cuowu: '所有区块链节点均不可用，请确认节点终端已启动' });
     });
 
     return luyou;

@@ -14,8 +14,8 @@
 | 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成（待可选快照） |
 | 第二节 (`dierjie`) | `dierjie.md`、`backendceshiqkl.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，8 项联调测试全部通过 | ✅ 已完成 |
 | 第三节 (`disanjie`) | `disanjie.md`、`ceshiyongli.md` | `backend` + `blockchaindemo` | 实现电子单证上传/下载、Ed25519 角色数字签名防伪与链端验签、节点篡改定位与一键同步，联调测试全通过 | ✅ 已完成 |
-| 第四节 (`disijie`) | `disijie.md` | `backend` | 实现按溯源码聚合时间轴、单证篡改核验接口、多节点账本一致性巡检 | ⬜ 未开始 |
-| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 React 侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
+| 第四节 (`disijie`) | `disijie.md`、`ceshiyongli.md` | `backend` | 实现按溯源码聚合时间轴、单证原件防伪验真、多节点异常降级读取与交互测试菜单，端到端测试全通过 | ✅ 已完成 |
+| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 Vue 3 侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
 | 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 开发消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路联调 | ⬜ 未开始 |
 | 结课部署 | `bushubuzhou.md` | 全项目 | 整理分 3 终端与前后端联调启动顺序、四大课堂演示剧本 | ⬜ 未开始 |
 
@@ -75,25 +75,27 @@
 
 ### 第四节：溯源聚合查询与防伪核验接口（`disijie`）
 
-- [x] 节点状态巡检、篡改区块定位与一键同步转发（已提前在 `GET /api/jiedian/zhuangtai` 与 `POST /api/jiedian/tongbu/:juese` 落地）
-- [ ] 实现 `GET /api/suyuan/:suyuanMa`：全链扫描并拼接商品档案、签名验真与流转时间轴
-- [ ] 实现 `POST /api/danzheng/heyan`：重算上传原件 SHA-256 并与链上 `danzhengHash` 比对验真
-- [ ] 编写 `disijie.md` 并完成第四节端到端测试
+- [x] 节点状态巡检、篡改区块定位与一键同步转发（已落地 `GET /api/jiedian/zhuangtai` 与 `POST /api/jiedian/tongbu/:juese`）
+- [x] 抽取公共拉链工具 `syHuoquJiankangQukuailian`（`qukuailianKehu.js`）与签名重验工具 `syYanzhengShijianQianming`（`qianmingGongju.js`）
+- [x] 实现 `GET /api/suyuan/:suyuanMa`：全链扫描并拼接商品档案、签名验真与流转时间轴（`suyuanLuyou.js`）
+- [x] 实现 `POST /api/danzheng/heyan`：重算上传原件 SHA-256 并与链上 `danzhengHash` 比对验真（`danzhengLuyou.js`）
+- [x] 编写 [disijie.md](file:///D:/benkenshengxm/suyuanxitong/disijie.md)、升级 `ceshiBackend.js` 菜单 `[8]`/`[9]` 并完成第四节端到端测试（`TC-15` ~ `TC-18` 全通过，详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）
+- [ ] （可选）留存第四节代码快照
 
 ---
 
-### 第五节：React 前端工作台与业务录入页（`diwujie`）
+### 第五节：Vue 3 前端工作台与业务录入页（`diwujie`）
 
-- [x] 使用 Vite 初始化 `frontend`（React 19 + `react-router-dom` 7）并完成基础依赖安装
+- [x] 使用 Vite 初始化 `frontend` 模板（当前已更换为 `vue ^3.5.44` + `vite ^8.3.6`，待执行 `npm install` 及按需加装 `vue-router`）
 - [ ] 编写 `diwujieguihua.md`（页面结构、路由与 API 对接规划）
 - [ ] 搭建统一侧边栏布局与公共样式前缀
-- [ ] 开发“联盟链与港口节点监控页”（展示 3 节点状态、区块列表、载荷详情、链校验指示灯）
+- [ ] 开发“联盟链与港口节点监控页”（展示 3 节点状态、区块列表、载荷详情、链校验指示灯与一键同步）
 - [ ] 开发“自贸港流转与存证录入台”（切换角色身份、选择商品批次、上传单证并一键上链）
 - [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并留存快照
 
 ---
 
-### 第六节：React 消费者溯源与验真页（`diliujie`）
+### 第六节：Vue 3 消费者溯源与验真页（`diliujie`）
 
 - [ ] 编写 `diliujieguihua.md`（溯源时间轴与文件验真交互设计）
 - [ ] 开发“消费者扫码溯源查询页”（输入溯源码展示完整跨境时间轴、签名节点与存证摘要）

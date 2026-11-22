@@ -108,10 +108,68 @@ function syJisuanWenjianHash(wenjianBuffer) {
     return crypto.createHash('sha256').update(wenjianBuffer).digest('hex');
 }
 
+/**
+ * 公共能力：验证单条链上溯源事件的 Ed25519 数字签名（兼容历史无签名旧块）
+ */
+function syYanzhengShijianQianming(shijian) {
+    if (!shijian || typeof shijian !== 'object') {
+        return { youQianming: false, qianmingYouxiao: null, shuoming: '非结构化区块载荷' };
+    }
+
+    const youQianming = Boolean(shijian.qianming || shijian.gongyao);
+    if (!youQianming) {
+        return {
+            youQianming: false,
+            qianmingYouxiao: null,
+            shuoming: '历史无签名区块（兼容第一节旧数据）'
+        };
+    }
+
+    if (!shijian.qianming || !shijian.gongyao) {
+        return {
+            youQianming: true,
+            qianmingYouxiao: false,
+            shuoming: '签名信息不完整（缺少 gongyao 或 qianming）'
+        };
+    }
+
+    const miyaoBiao = syDuquJson(miyaoWenjian, null);
+    const jueseMiyao = miyaoBiao ? miyaoBiao[shijian.caozuoJuese] : null;
+    if (!jueseMiyao || shijian.gongyao !== jueseMiyao.gongyao) {
+        return {
+            youQianming: true,
+            qianmingYouxiao: false,
+            shuoming: '公钥与系统注册角色不匹配'
+        };
+    }
+
+    try {
+        const daiQianmingWenben = syPinjieDaiQianmingWenben(shijian);
+        const yanzhengTongguo = crypto.verify(
+            null,
+            Buffer.from(daiQianmingWenben, 'utf8'),
+            jueseMiyao.gongyao,
+            Buffer.from(shijian.qianming, 'base64')
+        );
+        return {
+            youQianming: true,
+            qianmingYouxiao: yanzhengTongguo,
+            shuoming: yanzhengTongguo ? 'Ed25519 签名验真通过' : 'Ed25519 签名验真失败'
+        };
+    } catch (err) {
+        return {
+            youQianming: true,
+            qianmingYouxiao: false,
+            shuoming: `签名格式异常: ${err.message}`
+        };
+    }
+}
+
 module.exports = {
     syPinjieDaiQianmingWenben,
     chushihuaJueseMiyao,
     syQianmingShijian,
+    syYanzhengShijianQianming,
     syJisuanWenjianHash,
     miyaoWenjian,
     lianDuanBaimingdanWenjian
