@@ -8,19 +8,25 @@ const { syQingqiuJiedian } = require('../gongju/qukuailianKehu.js');
 function chuangjianJiedianLuyou() {
     const luyou = express.Router();
 
-    // 并发巡检 3 个自贸港节点的在线状态、块高与全网哈希一致性
+    // 并发巡检 3 个自贸港节点的在线状态、块高、篡改定位详情与全网哈希一致性
     luyou.get('/zhuangtai', async (req, res) => {
         const jueseLiebiao = Object.values(juesePeizhi);
 
         const chaxunRenwu = jueseLiebiao.map(async (peizhi) => {
             try {
-                const xinxi = await syQingqiuJiedian(peizhi.apiDizhi, '/nodeinfo');
+                const [xinxi, jiaoyan] = await Promise.all([
+                    syQingqiuJiedian(peizhi.apiDizhi, '/nodeinfo'),
+                    syQingqiuJiedian(peizhi.apiDizhi, '/validate')
+                ]);
                 return {
                     juese: peizhi.juese,
                     mingcheng: peizhi.mingcheng,
                     apiDizhi: peizhi.apiDizhi,
                     zaixian: true,
-                    ...xinxi
+                    ...xinxi,
+                    valid: jiaoyan.valid,
+                    invalidIndex: jiaoyan.invalidIndex,
+                    jiaoyanYuanyin: jiaoyan.reason
                 };
             } catch (err) {
                 return {
@@ -29,6 +35,8 @@ function chuangjianJiedianLuyou() {
                     apiDizhi: peizhi.apiDizhi,
                     zaixian: false,
                     valid: false,
+                    invalidIndex: -1,
+                    jiaoyanYuanyin: '节点离线，无法校验',
                     cuowu: err.message
                 };
             }
@@ -49,6 +57,31 @@ function chuangjianJiedianLuyou() {
             quanwangYizhi,
             jiedianLiebiao
         });
+    });
+
+    // 前端一键触发指定角色节点向邻居发起同步恢复 (/sync)
+    luyou.post('/tongbu/:juese', async (req, res) => {
+        const juese = (req.params.juese || '').trim();
+        const peizhi = juesePeizhi[juese];
+
+        if (!peizhi) {
+            res.status(400).send({ cuowu: `未知的节点角色: ${juese}` });
+            return;
+        }
+
+        try {
+            const jieguo = await syQingqiuJiedian(peizhi.apiDizhi, '/sync', { method: 'POST' });
+            console.log('+++++++++++', `已触发节点 [${juese}] 同步恢复:`, jieguo.message);
+            res.send({
+                xiaoxi: jieguo.message || '已触发同步请求',
+                juese: peizhi.juese,
+                mingcheng: peizhi.mingcheng,
+                apiDizhi: peizhi.apiDizhi
+            });
+        } catch (err) {
+            console.log('=-=-=-=-=-=', `触发节点 [${juese}] 同步失败:`, err.message);
+            res.status(502).send({ cuowu: `触发节点 ${peizhi.mingcheng}(${juese}) 同步失败: ${err.message}` });
+        }
     });
 
     // 从任意健康节点读取完整区块链账本（优先海关节点，离线时自动降级）

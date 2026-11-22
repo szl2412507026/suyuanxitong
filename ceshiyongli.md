@@ -1,8 +1,8 @@
 # 集成测试用例与实测报告（ceshiyongli）
 
-> **测试时间**：2026-11-18 01:54  
-> **测试范围**：第一节（`blockchaindemo` 3 个港口节点）+ 第二节（`backend` 业务后端 `4000` 端口）全链路联调  
-> **环境清理**：测试脚本运行于系统临时目录，测试完成后已关闭全部测试进程并无痕恢复原始 `blockchaindemo/data/chain-*.json`（4 个区块）与 `backend/` 初始目录，未污染项目文件。
+> **最新测试时间**：2026-11-22 23:49  
+> **测试范围**：第一节（`blockchaindemo` 3 个港口节点）+ 第二节（`backend` 基础后端）+ 第三节（电子单证存证、Ed25519 数字签名与链端 403 验签）+ 前端铺路增强接口（单证原件下载、节点篡改定位与一键同步）  
+> **环境清理**：测试脚本运行于系统临时目录，测试完成后已关闭全部测试进程并无痕恢复原始 `blockchaindemo/data/chain-*.json`（4 个区块）与 `backend/` 初始目录（已清除临时 `keys/`、`uploads/`、`data/`），未污染项目文件。
 
 ---
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 二、 自动化端到端测试用例与实测结果（8/8 全部通过）
+## 二、 第二节端到端测试用例与实测结果（8/8 全部通过）
 
 | 用例编号 | 用例名称 | 测试操作与输入 | 预期结果 | 实测结果 | 状态 |
 | --- | --- | --- | --- | --- | --- |
@@ -32,7 +32,21 @@
 
 ---
 
-## 三、 补充说明
+## 三、 第三节及前端铺路增强端到端测试结果（6/6 全部通过）
 
-1. **交互脚本说明**：`backend/ceshiBackend.js` 已通过 `node -c` 语法检查，其背后调用的 `/api/jiedian/zhuangtai`、`/api/shangpin`、`/api/suyuan/shijian` 接口已由上述 `TC-01` ~ `TC-06` 完整验证；如需体验交互菜单，可按 [backendceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/backendceshiqkl.md) 运行 `npm run ceshi`。
-2. **下一步**：第二节（`dierjie`）编码与联调测试已全部通过，可按 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 推进 **第三节（`disanjie`）：电子单证存证与 Ed25519 角色数字签名**。
+| 用例编号 | 用例名称 | 测试操作与输入 | 预期结果 | 实测结果 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| **TC-09** | Ed25519 角色密钥初始化与纯公钥白名单同步 | 启动 `backend`，核验 `backend/keys/jueseMiyao.json` 与 `blockchaindemo/keys/gongyaoBaimingdan.json` | 后端生成 3 套完整公私钥；链端同步的纯公钥白名单一致且不含 `siyao` | 3 角色公私钥生成完整；链端白名单公钥与后端一致且无任何私钥泄露 | ✅ 通过 |
+| **TC-10** | 电子单证上传存证与空文件校验 | ① 无文件 / 0 字节文件调用 `POST /api/danzheng/shangchuan`；② 上传模拟报关单 `haiguan_baoguandan.txt` 并查 `GET /api/danzheng` | ① 返回 `400`；② 返回 `201`，SHA-256 与原内容一致，原件落盘 `uploads/` 且列表可查 | 空上传/0 字节均返回 `400`；报关单上传成功（`201`），SHA-256 指纹匹配（`aca8726ee23a...`），原件落盘且列表命中 | ✅ 通过 |
+| **TC-11** | 带单证指纹 + Ed25519 数字签名上链与全网同步 | 建档后以 `haiguan` 提交 `haiguan_fangxing`（附带 `danzhengMingcheng`、`danzhengHash`），检查 3 节点 `/validate` 与 `/api/jiedian/zhuangtai` | 经 `3003` 出块并含 `danzhengHash`/`gongyao`/`qianming`，3 节点同步一致且兼容旧块 | 经 `3003` 出块 `#4`，3 节点块高均同步增至 `5`，历史无签名旧块与新带签名块并存 `/validate` 全部为 `true` | ✅ 通过 |
+| **TC-12** | 链端防绕过/防伪造签名攻防测试（4 类攻击） | 绕过后端直连 `3002`/`3003` `/mineBlock`：① 无签名海关放行；② 篡改已签名事件的 `danzhengHash`；③ `wuliu` 私钥签发海关放行；④ 冒充 `haiguan` 套用 `wuliu` 公钥与签名 | 4 类伪造请求均被链节点直接返回 `403` 拒收，块高不增加 | 4 类攻击全部返回 `403` 被链端精准拦截，3 节点块高保持 `5` 未增 | ✅ 通过 |
+| **TC-13** | 电子单证原件下载与 404 防护 | 上传 `报关单原件.txt` 后调用 `GET /api/danzheng/xiazai/:danzhengBianhao`；再请求不存在编号 `DOC-NOT-EXIST` | 下载返回 HTTP `200`、带 `attachment` 头且字节与原件一致；不存在编号返回 `404` | 下载内容与原文 100% 一致且包含 `attachment` 响应头；不存在编号返回 `404` | ✅ 通过 |
+| **TC-14** | 节点巡检篡改定位与后端一键同步 | 篡改 `chain-2728.json` 区块 `#1` 后先孤立启动 `wuliu` 查 `GET /api/jiedian/zhuangtai`；再测非法角色 `POST /api/jiedian/tongbu/feifa`；连回邻居后调 `POST /api/jiedian/tongbu/wuliu` | 篡改时准确返回 `valid=false`、`invalidIndex=1` 与原因；非法角色 `400`；触发同步后恢复 `valid=true`、`invalidIndex=-1` 与 `quanwangYizhi=true` | 篡改时检出 `invalidIndex=1` 且提示哈希不匹配；非法角色返回 `400`；转发 `/sync` 后全网恢复 `quanwangYizhi=true` | ✅ 通过 |
+
+---
+
+## 四、 补充说明
+
+1. **累计测试情况**：目前累计完成 **14/14 项端到端自动化用例**（`TC-01` ~ `TC-14`），覆盖第一节链端、第二节业务后端、第三节单证存证与 Ed25519 跨端验签，以及前端铺路增强接口。
+2. **交互脚本说明**：`backend/ceshiBackend.js` 已通过 `node -c` 语法检查，其背后调用的 `/api/jiedian/zhuangtai`、`/api/shangpin`、`/api/suyuan/shijian`、`/api/danzheng/shangchuan` 与链端 `/mineBlock` 防伪造拦截接口均已由上述 `TC-01` ~ `TC-12` 实测通过。
+3. **下一步**：可按 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 推进 **第四节（`disijie`）：溯源聚合时间轴查询（`GET /api/suyuan/:suyuanMa`）与单证原件验真（`POST /api/danzheng/heyan`）**。

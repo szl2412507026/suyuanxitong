@@ -92,6 +92,30 @@ function chuangjianDanzhengLuyou() {
         });
     });
 
+    // 下载链下保存的原始电子单证文件（便于前端与课堂单证验真演示）
+    luyou.get('/xiazai/:danzhengBianhao', (req, res) => {
+        const danzhengBianhao = (req.params.danzhengBianhao || '').trim();
+        const danzhengLiebiao = syDuquJson(danzhengWenjian, []);
+        const danzhengJilu = danzhengLiebiao.find((xiang) => xiang.danzhengBianhao === danzhengBianhao);
+
+        if (!danzhengJilu) {
+            res.status(404).send({ cuowu: `未找到单证编号 ${danzhengBianhao} 对应的记录` });
+            return;
+        }
+
+        const anquanWenjianming = path.basename(danzhengJilu.cunchuWenjianming || '');
+        const wanzhengLujing = path.resolve(shangchuanMulu, anquanWenjianming);
+        const muluQianzhui = path.resolve(shangchuanMulu) + path.sep;
+
+        if (!wanzhengLujing.startsWith(muluQianzhui) || !fs.existsSync(wanzhengLujing)) {
+            res.status(404).send({ cuowu: '单证原件文件不存在或已丢失' });
+            return;
+        }
+
+        console.log('----------', '下载电子单证原件:', danzhengJilu.danzhengBianhao, danzhengJilu.danzhengMingcheng);
+        res.download(wanzhengLujing, danzhengJilu.danzhengMingcheng);
+    });
+
     return luyou;
 }
 
