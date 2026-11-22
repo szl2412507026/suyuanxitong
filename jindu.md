@@ -1,38 +1,34 @@
 # 项目开发与教学进度总表（jindu）
 
 > **项目**：基于区块链的自贸港跨境商品溯源与存证系统  
-> **架构**：`blockchaindemo`（区块链节点） + `backend`（Express 业务后端） + `frontend`（React 前端）  
+> **架构**：`blockchaindemo`（区块链节点） + `backend`（Express 业务后端） + `frontend`（Vue 3 前端）  
 > **状态说明**：⬜ 未开始 | 🚧 进行中 | ✅ 已完成
-
----
 
 ## 阶段总览
 
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
-| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构、业务模型，完成三端项目初始化与 `npm install` | ✅ 已完成 |
-| 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成（待可选快照） |
-| 第二节 (`dierjie`) | `dierjie.md`、`backendceshiqkl.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，8 项联调测试全部通过 | ✅ 已完成 |
+| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`wanzhengkaifabuzhou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构与业务模型；`blockchaindemo` 与 `backend` 已装好依赖，`frontend` 已切为 Vue 3 + Vite 模板（待装依赖） | ✅ 骨架就绪 |
+| 第一节 (`diyijie`) | `diyijie.md`、`ceshiqkl.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成 |
+| 第二节 (`dierjie`) | `dierjie.md`、`backendceshiqkl.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，联调测试全通过 | ✅ 已完成 |
 | 第三节 (`disanjie`) | `disanjie.md`、`ceshiyongli.md` | `backend` + `blockchaindemo` | 实现电子单证上传/下载、Ed25519 角色数字签名防伪与链端验签、节点篡改定位与一键同步，联调测试全通过 | ✅ 已完成 |
-| 第四节 (`disijie`) | `disijie.md`、`ceshiyongli.md` | `backend` | 实现按溯源码聚合时间轴、单证原件防伪验真、多节点异常降级读取与交互测试菜单，端到端测试全通过 | ✅ 已完成 |
-| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 Vue 3 侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
+| 第四节 (`disijie`) | `disijie.md`、`ceshiyongli.md` | `backend` | 实现按溯源码聚合时间轴、单证原件防伪验真、多节点异常降级读取与交互测试菜单，端到端测试全通过（累计 18 组 / 33 个检查点） | ✅ 已完成 |
+| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 安装 Vue 3 前端依赖并搭建侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | ⬜ 未开始 |
 | 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 开发消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路联调 | ⬜ 未开始 |
 | 结课部署 | `bushubuzhou.md` | 全项目 | 整理分 3 终端与前后端联调启动顺序、四大课堂演示剧本 | ⬜ 未开始 |
 
----
-
 ## 各节详细清单
 
-### 课前准备与前奏（已完成）
+### 课前准备与前奏
 
 - [x] 建立 `blockchaindemo/`、`backend/`、`frontend/` 三端目录骨架
 - [x] 配置根目录 [.gitignore](file:///D:/benkenshengxm/suyuanxitong/.gitignore)
 - [x] 编写技术方案 [jishufangan.md](file:///D:/benkenshengxm/suyuanxitong/jishufangan.md)
 - [x] 编写进度总表 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md)
 - [x] 编写零基础建项目指南 [qianzou.md](file:///D:/benkenshengxm/suyuanxitong/qianzou.md)
-- [x] 完成 `blockchaindemo`、`backend`（`express` / `cors` / `multer`）、`frontend`（Vite + React + `react-router-dom`）三端 `npm install`
-
----
+- [x] 编写总览开发步骤 [wanzhengkaifabuzhou.md](file:///D:/benkenshengxm/suyuanxitong/wanzhengkaifabuzhou.md)
+- [x] 完成 `blockchaindemo` 与 `backend`（`express` / `cors` / `multer`）的 `npm install`
+- [ ] 在更换后的 `frontend`（Vue 3 + Vite）目录执行 `npm install`（第五节启动前执行）
 
 ### 第一节：区块链端重构与多节点互通（`diyijie`）
 
@@ -46,20 +42,16 @@
 - [x] 完成本地账本篡改检测与 `/sync` 自动纠偏实验确认（按 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md) 测试 2）
 - [ ] （可选）留存第一节代码快照到 `blockchaindemo/snapshots/diyijie/`
 
----
-
 ### 第二节：业务后端骨架与链下档案管理（`dierjie`）
 
-- [x] 安装 `backend` 依赖（`express`、`cors`、`multer` 已于前奏完成）
+- [x] 安装 `backend` 依赖（`express`、`cors`、`multer`）
 - [x] 整理 `backend` 基础目录结构（`peizhi/`、`gongju/`、`luyou/`、`index.js`）
 - [x] 定义自贸港贸易角色配置（`gongyingshang` / `wuliu` / `haiguan`）与对应链节点路由映射
 - [x] 实现商品批次档案的创建与列表查询（链下 JSON 存储，生成唯一溯源码 `suyuanMa`）
 - [x] 封装链节点 HTTP 客户端，打通 `backend -> blockchaindemo` 通信
 - [x] 编写 [dierjie.md](file:///D:/benkenshengxm/suyuanxitong/dierjie.md)、交互测试脚本 `ceshiBackend.js` 与测试手册 [backendceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/backendceshiqkl.md)
-- [x] 完成三节点 + 业务后端端到端联调实测（8/8 用例通过，详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）
+- [x] 完成三节点 + 业务后端端到端联调实测（`TC-01` ~ `TC-08` 全通过，详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）
 - [ ] （可选）留存第二节代码快照到 `backend/snapshots/dierjie/`
-
----
 
 ### 第三节：电子单证存证与角色数字签名（`disanjie`）
 
@@ -71,8 +63,6 @@
 - [x] 完成第三节及增强接口端到端联调实测（`TC-09` ~ `TC-14` 全通过，详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）
 - [ ] （可选）留存第三节代码快照
 
----
-
 ### 第四节：溯源聚合查询与防伪核验接口（`disijie`）
 
 - [x] 节点状态巡检、篡改区块定位与一键同步转发（已落地 `GET /api/jiedian/zhuangtai` 与 `POST /api/jiedian/tongbu/:juese`）
@@ -82,27 +72,22 @@
 - [x] 编写 [disijie.md](file:///D:/benkenshengxm/suyuanxitong/disijie.md)、升级 `ceshiBackend.js` 菜单 `[8]`/`[9]` 并完成第四节端到端测试（`TC-15` ~ `TC-18` 全通过，详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）
 - [ ] （可选）留存第四节代码快照
 
----
-
 ### 第五节：Vue 3 前端工作台与业务录入页（`diwujie`）
 
-- [x] 使用 Vite 初始化 `frontend` 模板（当前已更换为 `vue ^3.5.44` + `vite ^8.3.6`，待执行 `npm install` 及按需加装 `vue-router`）
+- [x] 使用 Vite 初始化 `frontend` 模板（`vue ^3.5.44` + `vite ^8.3.6`）
+- [ ] 在 `frontend` 目录执行 `npm install`（并按需安装 `vue-router`）
 - [ ] 编写 `diwujieguihua.md`（页面结构、路由与 API 对接规划）
-- [ ] 搭建统一侧边栏布局与公共样式前缀
+- [ ] 搭建统一侧边栏布局与公共样式前缀（`sy`）
 - [ ] 开发“联盟链与港口节点监控页”（展示 3 节点状态、区块列表、载荷详情、链校验指示灯与一键同步）
 - [ ] 开发“自贸港流转与存证录入台”（切换角色身份、选择商品批次、上传单证并一键上链）
-- [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并留存快照
-
----
+- [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md`
 
 ### 第六节：Vue 3 消费者溯源与验真页（`diliujie`）
 
 - [ ] 编写 `diliujieguihua.md`（溯源时间轴与文件验真交互设计）
 - [ ] 开发“消费者扫码溯源查询页”（输入溯源码展示完整跨境时间轴、签名节点与存证摘要）
 - [ ] 开发“单证原件验真模块”（拖入文件实时比对链上指纹，展示通过/篡改结果）
-- [ ] 编写 `diliujie.md` 并留存快照
-
----
+- [ ] 编写 `diliujie.md`
 
 ### 结课联调与部署（`bushubuzhou`）
 
