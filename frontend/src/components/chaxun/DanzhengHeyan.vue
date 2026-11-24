@@ -1,25 +1,19 @@
 <template>
-  <el-card shadow="never" class="danzhengheyan">
+  <el-card shadow="never" class="danzhengheyan sy-kapian">
     <template #header>
-      <div class="mokuai-toubu">
-        <span class="mokuai-biaoti">电子单证原件防伪验真</span>
-        <el-tag type="info" size="small">重算 SHA-256 · 不落盘</el-tag>
+      <div class="sy-mokuaitoubu">
+        <span class="sy-mokuaibiaoti">电子单证原件防伪验真</span>
       </div>
     </template>
 
-    <div class="heyan-shuoming sy-jianju-xia">
-      上传待检单证（例如刚下载的原件，或改过 1 个字符的测试文件），系统将实时计算其 SHA-256 指纹并与区块链账本比对真伪。
-    </div>
-
     <!-- 校验范围设置：可选绑定溯源码，留空则全链扫描 -->
     <div class="fanweiqu sy-jianju-xia">
-      <div class="fanwei-biaoqian">
-        <span>比对溯源码范围（可选，留空则扫描全链全部单证指纹）</span>
-      </div>
+      <label for="heyanSuyuanInput" class="fanwei-biaoqian">比对溯源码范围</label>
       <div class="fanwei-shuru">
         <el-input
+          id="heyanSuyuanInput"
           v-model="fanweiSuyuanMa"
-          placeholder="留空全链检索，或填入如 FTP-2026-0001"
+          placeholder="留空扫描全链，或填入如 FTP-2026-0001"
           size="small"
           clearable
         />
@@ -44,7 +38,7 @@
       </div>
       <template #tip>
         <div class="el-upload__tip">
-          支持任意 10MB 以内文件；可修改原件任意 1 个空格后重复拖入，观察指纹对比差异
+          仅做内存 SHA-256 指纹比对（≤ 10MB，不保存文件）
         </div>
       </template>
     </el-upload>
@@ -227,31 +221,8 @@ function huoquJieguoBiaoti(zhuangtai) {
 </script>
 
 <style scoped>
-.danzhengheyan {
-  border-radius: 8px;
-}
-
-.mokuai-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.mokuai-biaoti {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2d3d;
-}
-
-.heyan-shuoming {
-  font-size: 13px;
-  color: #606266;
-  line-height: 1.5;
-}
-
 .fanwei-biaoqian {
+  display: block;
   font-size: 12px;
   color: #606266;
   margin-bottom: 6px;

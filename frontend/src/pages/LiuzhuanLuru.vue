@@ -1,14 +1,9 @@
 <template>
   <div class="liuzhuanluru">
-    <!-- 顶部页面标题 -->
-    <div class="dingbutishi">
+    <div class="sy-yemiantoubu">
       <h2 class="sy-yemianbiaoti">自贸港流转与单证存证录入台</h2>
-      <p class="sy-fubiaoti">
-        左侧管理跨境商品档案并点选溯源码，右侧按贸易角色上传单证、自动 Ed25519 签名并路由对应港口链节点出块
-      </p>
     </div>
 
-    <!-- 左右分栏工作区：左侧商品建档列表，右侧单证上传与签名上链 -->
     <el-row :gutter="16" class="sy-jianju-shang">
       <el-col :xs="24" :lg="10" class="fenlanlie">
         <ShangpinJiandang
@@ -72,10 +67,6 @@ function chuliShanglianChenggong(jieguo) {
 </script>
 
 <style scoped>
-.dingbutishi {
-  margin-bottom: 4px;
-}
-
 .fenlanlie {
   margin-bottom: 16px;
 }

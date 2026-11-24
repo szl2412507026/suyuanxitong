@@ -1,19 +1,16 @@
 <template>
   <div class="suyuanchaxun">
-    <!-- 顶部页面标题 -->
-    <div class="dingbutishi">
+    <div class="sy-yemiantoubu">
       <h2 class="sy-yemianbiaoti">消费者扫码溯源与单证验真</h2>
-      <p class="sy-fubiaoti">
-        通过溯源码查询跨境全链路流转时间轴与 Ed25519 签名校验状态，并可拖拽电子单证原件比对防伪指纹
-      </p>
     </div>
 
     <!-- 顶部溯源码检索与快捷选用栏 -->
-    <el-card shadow="never" class="jiansuoka sy-jianju-shang sy-jianju-xia">
+    <el-card shadow="never" class="jiansuoka sy-kapian sy-jianju-shang sy-jianju-xia">
       <div class="sousuohang">
         <el-input
           v-model="shuruSuyuanMa"
-          placeholder="请输入或扫码填入商品溯源码，例如 FTP-2026-0001"
+          placeholder="输入商品溯源码，例如 FTP-2026-0001"
+          aria-label="输入商品溯源码"
           clearable
           class="suyuanma-shurukuang"
           @keyup.enter="chufaSousuo"
@@ -26,23 +23,26 @@
         </el-button>
       </div>
 
-      <!-- 已建档与历史演示溯源码快捷标签 -->
-      <div class="kuaijiebiaoqianqu">
+      <!-- 快捷点选已有溯源码 -->
+      <div class="kuaijiequ">
         <span class="kuaijie-biaoti">快捷直查：</span>
-        <el-tag
+        <button
           v-for="shangpinXiang in zhanshiKuaijieLiebiao"
           :key="shangpinXiang.suyuanMa"
-          :effect="dangqianChaxunMa === shangpinXiang.suyuanMa ? 'dark' : 'plain'"
-          type="primary"
-          size="small"
-          class="sy-cursor"
+          type="button"
+          :class="[
+            'kuaijie-anniu',
+            'sy-cursor',
+            { 'kuaijie-jihuo': dangqianChaxunMa === shangpinXiang.suyuanMa },
+          ]"
+          :aria-pressed="dangqianChaxunMa === shangpinXiang.suyuanMa"
           @click="xuanzeKuaijieMa(shangpinXiang.suyuanMa)"
         >
-          {{ shangpinXiang.suyuanMa }}
-          <span v-if="shangpinXiang.shangpinMingcheng">
-            （{{ shangpinXiang.shangpinMingcheng }}）
+          <span class="sy-dengkuan">{{ shangpinXiang.suyuanMa }}</span>
+          <span v-if="shangpinXiang.shangpinMingcheng" class="kuaijie-ming">
+            · {{ shangpinXiang.shangpinMingcheng }}
           </span>
-        </el-tag>
+        </button>
       </div>
     </el-card>
 
@@ -188,14 +188,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.dingbutishi {
-  margin-bottom: 4px;
-}
-
-.jiansuoka {
-  border-radius: 8px;
-}
-
 .sousuohang {
   display: flex;
   align-items: center;
@@ -208,7 +200,7 @@ onMounted(() => {
   min-width: 240px;
 }
 
-.kuaijiebiaoqianqu {
+.kuaijiequ {
   margin-top: 12px;
   display: flex;
   align-items: center;
@@ -219,6 +211,42 @@ onMounted(() => {
 .kuaijie-biaoti {
   font-size: 12px;
   color: #606266;
+}
+
+.kuaijie-anniu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 1px solid #d9ecff;
+  background-color: #f4f9ff;
+  color: #409eff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.kuaijie-anniu:hover,
+.kuaijie-anniu:focus-visible {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+  outline: none;
+}
+
+.kuaijie-jihuo {
+  background-color: #409eff;
+  border-color: #409eff;
+  color: #ffffff;
+}
+
+.kuaijie-jihuo:hover {
+  background-color: #337ecc;
+}
+
+.kuaijie-ming {
+  opacity: 0.88;
 }
 
 .fenlanlie {

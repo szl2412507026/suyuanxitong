@@ -9,7 +9,7 @@ body,
   padding: 0;
   height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background-color: #f5f7fa;
+  background-color: #f4f6f9;
   color: #303133;
 }
 
@@ -18,17 +18,40 @@ body,
   cursor: pointer;
 }
 
+.sy-yemiantoubu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .sy-yemianbiaoti {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
   color: #1f2d3d;
+  line-height: 1.3;
 }
 
 .sy-fubiaoti {
   margin: 6px 0 0;
   font-size: 13px;
   color: #606266;
+}
+
+.sy-mokuaitoubu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sy-mokuaibiaoti {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2d3d;
 }
 
 .sy-jianju-shang {
@@ -42,4 +65,12 @@ body,
 .sy-dengkuan {
   font-family: Consolas, Monaco, 'Courier New', monospace;
   word-break: break-all;
+}
+
+.sy-shuzidenkuan {
+  font-variant-numeric: tabular-nums;
+}
+
+.sy-kapian {
+  border-radius: 8px;
 }

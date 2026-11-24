@@ -32,24 +32,56 @@
       </el-menu-item>
     </el-menu>
 
-    <!-- 底部业务后端连接状态指示 -->
-    <div class="dibuzhuangtai sy-cursor" title="点击重新检测后端连通性" @click="jianceHouduan">
-      <span :class="['zhuangtaidian', houduanZaixian ? 'zaixian' : 'lixian']"></span>
-      <span>业务后端 (4000): {{ houduanZaixian ? '已连接' : '未连接' }}</span>
+    <!-- 底部快捷刷新全网状态按钮 -->
+    <div class="dibu-shuaxinqu">
+      <el-button
+        type="primary"
+        size="small"
+        class="shuaxinquanwang-anniu"
+        :icon="Refresh"
+        :loading="shuaxinJiazaiZhong"
+        @click="chuliDianjiShuaxin"
+      >
+        刷新全网状态
+      </el-button>
     </div>
+
+    <!-- 底部业务后端连接状态指示 -->
+    <button
+      type="button"
+      class="dibuzhuangtai sy-cursor"
+      title="点击重新检测后端连通性"
+      :aria-label="`业务后端 4000 端口状态：${houduanZaixian ? '已连接' : '未连接'}，点击重新检测`"
+      @click="jianceHouduan"
+    >
+      <span :class="['zhuangtaidian', houduanZaixian ? 'zaixian' : 'lixian']" aria-hidden="true"></span>
+      <span>业务后端 (4000): {{ houduanZaixian ? '已连接' : '未连接' }}</span>
+    </button>
   </aside>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { Refresh } from '@element-plus/icons-vue';
 import { jianchaHouduanJiankang } from '../api/syQingqiu.js';
+import { huoquJiedianZhuangtai } from '../api/jiedianApi.js';
+import {
+  syQuanwangShuaxinZhong,
+  syChufaQuanwangShuaxin,
+} from '../gongju/syShuaxinTongzhi.js';
 
 const route = useRoute();
 const houduanZaixian = ref(false);
+const dangqianShuaxinZhong = ref(false);
 
 // 当前激活菜单路径
 const dangqianLuyou = computed(() => route.path);
+
+const shuaxinJiazaiZhong = computed(() => {
+  return syQuanwangShuaxinZhong.value || dangqianShuaxinZhong.value;
+});
 
 // 检测业务后端 4000 端口是否健康在线
 async function jianceHouduan() {
@@ -59,6 +91,30 @@ async function jianceHouduan() {
     console.log('+++++++++++', '业务后端连通性检测通过');
   } catch (err) {
     houduanZaixian.value = false;
+  }
+}
+
+// 刷新业务后端与全网节点状态（在监控页联动页面刷新，其他页则巡检提示）
+async function chuliDianjiShuaxin() {
+  dangqianShuaxinZhong.value = true;
+  try {
+    await jianceHouduan();
+    if (route.path === '/jiankong') {
+      syChufaQuanwangShuaxin();
+      return;
+    }
+
+    const jieguo = await huoquJiedianZhuangtai();
+    const zaixianShu = (jieguo.jiedianLiebiao || []).filter((xiang) => xiang.zaixian).length;
+    if (jieguo.quanwangYizhi && zaixianShu === 3) {
+      ElMessage.success('全网 3/3 节点在线 · 账本一致通过');
+    } else {
+      ElMessage.warning(`当前 ${zaixianShu}/3 节点在线，存在离线或账本校验异常`);
+    }
+  } catch (err) {
+    ElMessage.error(err.message || '刷新全网状态失败，请确认业务后端 4000 端口已启动');
+  } finally {
+    dangqianShuaxinZhong.value = false;
   }
 }
 
@@ -116,14 +172,45 @@ onMounted(() => {
   border-right: none;
 }
 
+.dibu-shuaxinqu {
+  padding: 12px 14px;
+}
+
+.shuaxinquanwang-anniu.el-button {
+  width: 100%;
+  background-color: rgba(64, 158, 255, 0.14);
+  border-color: rgba(64, 158, 255, 0.45);
+  color: #cfe6ff;
+}
+
+.shuaxinquanwang-anniu.el-button:hover,
+.shuaxinquanwang-anniu.el-button:focus-visible,
+.shuaxinquanwang-anniu.el-button:active {
+  background-color: rgba(64, 158, 255, 0.28);
+  border-color: #409eff;
+  color: #ffffff;
+}
+
 .dibuzhuangtai {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 14px 18px;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  font-family: inherit;
   font-size: 12px;
   color: #cbd5e1;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+  transition: background-color 0.2s;
+}
+
+.dibuzhuangtai:hover,
+.dibuzhuangtai:focus-visible {
+  background-color: rgba(255, 255, 255, 0.06);
+  outline: none;
 }
 
 .zhuangtaidian {

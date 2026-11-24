@@ -9,71 +9,58 @@
     >
       <el-card
         shadow="hover"
-        :class="['jiediankapian', { 'kapian-yichang': jiedian.zaixian && !jiedian.valid, 'kapian-lixian': !jiedian.zaixian }]"
+        :class="[
+          'jiediankapian',
+          'sy-kapian',
+          { 'kapian-yichang': jiedian.zaixian && !jiedian.valid, 'kapian-lixian': !jiedian.zaixian },
+        ]"
       >
         <template #header>
           <div class="kapian-toubu">
             <div>
               <div class="jiedianming">{{ jiedian.mingcheng }}</div>
-              <div class="jiediandaima">{{ jiedian.juese }}</div>
+              <div class="jiedianduankou sy-shuzidenkuan">
+                API {{ jiedian.apiPort || '-' }} · P2P {{ jiedian.p2pPort || '-' }}
+              </div>
             </div>
-            <el-tag :type="jiedian.zaixian ? 'success' : 'info'" effect="dark">
-              {{ jiedian.zaixian ? '在线' : '离线' }}
+            <el-tag :type="huoquZhuangtaiTagLeixing(jiedian)" effect="dark" size="small">
+              {{ huoquZhuangtaiWenben(jiedian) }}
             </el-tag>
           </div>
         </template>
 
-        <div class="jiedian-xiangqing">
-          <div class="shuxinghang">
-            <span class="biaoqian">节点端口</span>
-            <span class="neirong">
-              API {{ jiedian.apiPort || '-' }} / P2P {{ jiedian.p2pPort || '-' }}
+        <!-- 核心数字指标双格 -->
+        <div class="zhibiaowangge">
+          <div class="zhibiaoxiang">
+            <span class="zhibiao-biaoqian">当前块高</span>
+            <span class="zhibiao-shuzi kuaigaoshu sy-shuzidenkuan">
+              {{ jiedian.zaixian ? jiedian.blockCount : '-' }}
             </span>
           </div>
-
-          <div class="shuxinghang">
-            <span class="biaoqian">当前块高</span>
-            <span class="neirong kuaigaoshu">
-              {{ jiedian.zaixian ? `${jiedian.blockCount} 块` : '-' }}
+          <div class="zhibiaoxiang">
+            <span class="zhibiao-biaoqian">P2P 邻居</span>
+            <span class="zhibiao-shuzi sy-shuzidenkuan">
+              {{ jiedian.zaixian ? jiedian.peerCount : '-' }}
             </span>
-          </div>
-
-          <div class="shuxinghang">
-            <span class="biaoqian">P2P 邻居数</span>
-            <span class="neirong">
-              {{ jiedian.zaixian ? `${jiedian.peerCount} 个` : '-' }}
-            </span>
-          </div>
-
-          <div class="shuxinghang">
-            <span class="biaoqian">最新哈希</span>
-            <span class="neirong sy-dengkuan" :title="jiedian.latestHash || ''">
-              {{ jiedian.zaixian ? duanHaxi(jiedian.latestHash) : '-' }}
-            </span>
-          </div>
-
-          <div class="shuxinghang">
-            <span class="biaoqian">账本校验</span>
-            <span class="neirong">
-              <el-tag v-if="jiedian.zaixian && jiedian.valid" type="success" size="small">
-                完整未被篡改
-              </el-tag>
-              <el-tag v-else-if="jiedian.zaixian && !jiedian.valid" type="danger" size="small">
-                异常（区块 #{{ jiedian.invalidIndex }}）
-              </el-tag>
-              <el-tag v-else type="info" size="small">
-                无法校验（节点离线）
-              </el-tag>
-            </span>
-          </div>
-
-          <!-- 发现异常或离线时展示详细原因 -->
-          <div v-if="!jiedian.zaixian || !jiedian.valid" class="yichangtishi">
-            {{ jiedian.jiaoyanYuanyin || jiedian.cuowu || '节点状态异常' }}
           </div>
         </div>
 
+        <div class="haxihang">
+          <span class="biaoqian">最新哈希</span>
+          <span class="neirong sy-dengkuan" :title="jiedian.latestHash || ''">
+            {{ jiedian.zaixian ? syDuanHaxi(jiedian.latestHash, 10, 8) : '-' }}
+          </span>
+        </div>
+
+        <!-- 异常或离线时展示必需错误原因 -->
+        <div v-if="!jiedian.zaixian || !jiedian.valid" class="yichangtishi" role="alert">
+          {{ jiedian.jiaoyanYuanyin || jiedian.cuowu || '节点状态异常' }}
+        </div>
+
         <div class="kapian-dibu">
+          <span class="jiaoyanwenzi" :class="{ 'wenzi-zhengchang': jiedian.zaixian && jiedian.valid, 'wenzi-yichang': jiedian.zaixian && !jiedian.valid }">
+            {{ jiedian.zaixian ? (jiedian.valid ? '账本完整性已校验' : `区块 #${jiedian.invalidIndex} 校验异常`) : '无法校验' }}
+          </span>
           <el-button
             :type="jiedian.zaixian && !jiedian.valid ? 'warning' : 'primary'"
             :plain="jiedian.valid"
@@ -82,7 +69,7 @@
             :loading="tongbuZhongJuese === jiedian.juese"
             @click="dianjiTongbu(jiedian.juese)"
           >
-            {{ jiedian.zaixian && !jiedian.valid ? '一键同步恢复 (/sync)' : '手动触发同步 (/sync)' }}
+            {{ jiedian.zaixian && !jiedian.valid ? '一键同步恢复' : '手动同步' }}
           </el-button>
         </div>
       </el-card>
@@ -91,6 +78,8 @@
 </template>
 
 <script setup>
+import { syDuanHaxi } from '../../gongju/syGeshihua.js';
+
 defineProps({
   jiedianLiebiao: {
     type: Array,
@@ -104,15 +93,18 @@ defineProps({
 
 const emit = defineEmits(['tongbu']);
 
-// 缩略展示长哈希，保留前 10 位和后 8 位
-function duanHaxi(haxi) {
-  if (!haxi) {
-    return '-';
+function huoquZhuangtaiTagLeixing(jiedian) {
+  if (!jiedian.zaixian) {
+    return 'info';
   }
-  if (haxi.length <= 22) {
-    return haxi;
+  return jiedian.valid ? 'success' : 'danger';
+}
+
+function huoquZhuangtaiWenben(jiedian) {
+  if (!jiedian.zaixian) {
+    return '离线';
   }
-  return `${haxi.slice(0, 10)}...${haxi.slice(-8)}`;
+  return jiedian.valid ? '在线' : `区块 #${jiedian.invalidIndex} 异常`;
 }
 
 // 通知父页面触发指定角色节点同步
@@ -128,7 +120,6 @@ function dianjiTongbu(juese) {
 
 .jiediankapian {
   height: 100%;
-  border-radius: 8px;
 }
 
 .kapian-yichang {
@@ -137,13 +128,14 @@ function dianjiTongbu(juese) {
 }
 
 .kapian-lixian {
-  opacity: 0.88;
+  opacity: 0.85;
 }
 
 .kapian-toubu {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .jiedianming {
@@ -152,24 +144,49 @@ function dianjiTongbu(juese) {
   color: #1f2d3d;
 }
 
-.jiediandaima {
-  margin-top: 2px;
+.jiedianduankou {
+  margin-top: 3px;
   font-size: 12px;
   color: #909399;
 }
 
-.jiedian-xiangqing {
-  display: flex;
-  flex-direction: column;
+.zhibiaowangge {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  font-size: 13px;
+  margin-bottom: 12px;
 }
 
-.shuxinghang {
+.zhibiaoxiang {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: #f8fafc;
+}
+
+.zhibiao-biaoqian {
+  font-size: 12px;
+  color: #606266;
+}
+
+.zhibiao-shuzi {
+  margin-top: 2px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.kuaigaoshu {
+  color: #409eff;
+}
+
+.haxihang {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  font-size: 13px;
 }
 
 .biaoqian {
@@ -180,14 +197,11 @@ function dianjiTongbu(juese) {
 .neirong {
   color: #303133;
   text-align: right;
-}
-
-.kuaigaoshu {
-  font-weight: 600;
-  color: #409eff;
+  font-size: 12px;
 }
 
 .yichangtishi {
+  margin-top: 10px;
   padding: 8px 10px;
   border-radius: 4px;
   background-color: #fef0f0;
@@ -201,6 +215,22 @@ function dianjiTongbu(juese) {
   padding-top: 12px;
   border-top: 1px solid #ebeef5;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jiaoyanwenzi {
+  font-size: 12px;
+  color: #909399;
+}
+
+.wenzi-zhengchang {
+  color: #529b2e;
+}
+
+.wenzi-yichang {
+  color: #f56c6c;
+  font-weight: 600;
 }
 </style>

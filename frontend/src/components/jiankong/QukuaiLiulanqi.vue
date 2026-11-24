@@ -1,23 +1,20 @@
 <template>
-  <el-card shadow="never" class="qukuailiulanqi">
+  <el-card shadow="never" class="qukuailiulanqi sy-kapian">
     <template #header>
-      <div class="liulanqi-toubu">
+      <div class="sy-mokuaitoubu">
         <div class="toubu-zuo">
-          <span class="qukuai-biaoti">区块链账本浏览器</span>
-          <el-tag v-if="laiyuanMingcheng" type="info" size="small">
-            数据源：{{ laiyuanMingcheng }}
-          </el-tag>
-          <el-tag v-if="laiyuanMingcheng" :type="lianYouxiao ? 'success' : 'danger'" size="small">
-            {{ lianYouxiao ? '整链有效' : '账本异常' }}
-          </el-tag>
-          <span class="kuaishutishi">共 {{ qukuaiLiebiao.length }} 个区块</span>
+          <span class="sy-mokuaibiaoti">区块链账本</span>
+          <span v-if="laiyuanMingcheng" class="laiyuanwenzi">
+            数据源：{{ laiyuanMingcheng }} · {{ lianYouxiao ? '整链有效' : '账本异常' }}
+          </span>
+          <span class="kuaishutishi sy-shuzidenkuan">共 {{ qukuaiLiebiao.length }} 块</span>
         </div>
 
         <div class="toubu-you">
           <el-switch
             v-model="daoxuXianshi"
-            active-text="最新区块在前"
-            inactive-text="按高度正序"
+            active-text="最新在前"
+            inactive-text="正序"
           />
         </div>
       </div>
@@ -29,7 +26,7 @@
       border
       stripe
       row-key="index"
-      empty-text="暂无区块数据，请先确认区块链节点与业务后端已启动"
+      empty-text="暂无区块数据，请确认链节点与业务后端已启动"
     >
       <!-- 展开行：查看完整载荷 JSON 与全长哈希 -->
       <el-table-column type="expand">
@@ -51,59 +48,57 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="区块高度" width="110" align="center">
+      <el-table-column label="高度" width="90" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.index === 0 ? 'info' : 'primary'" effect="plain">
-            #{{ row.index }}
-          </el-tag>
+          <span class="gaodubiaoqian sy-shuzidenkuan">#{{ row.index }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="业务摘要与安全标识" min-width="260">
+      <el-table-column label="区块业务与可信标识" min-width="280">
         <template #default="{ row }">
-          <div v-if="row.index === 0 || typeof row.data !== 'object' || !row.data">
-            <el-tag type="info" size="small">创世区块 / 文本记录</el-tag>
-            <span class="wenbenzhaiyao">{{ row.data }}</span>
+          <div v-if="row.index === 0 || typeof row.data !== 'object' || !row.data" class="chuangshihang">
+            <span class="zhutihang">创世区块</span>
+            <span class="fuxinxi">{{ row.data }}</span>
           </div>
           <div v-else class="yewuzhaiyao">
-            <el-tag v-if="row.data.suyuanMa" type="primary" size="small">
-              {{ row.data.suyuanMa }}
-            </el-tag>
-            <el-tag v-if="row.data.huanjieMingcheng || row.data.huanjie" type="success" size="small">
-              {{ row.data.huanjieMingcheng || row.data.huanjie }}
-            </el-tag>
-            <el-tag v-if="row.data.caozuoJuese" type="warning" size="small">
-              {{ row.data.caozuoJuese }}
-            </el-tag>
-            <el-tag v-if="row.data.qianming" type="success" effect="dark" size="small">
-              Ed25519已签名
-            </el-tag>
-            <el-tag v-else type="info" effect="plain" size="small">
-              历史无签名
-            </el-tag>
-            <el-tag v-if="row.data.danzhengHash" type="danger" effect="plain" size="small">
-              含单证指纹
-            </el-tag>
+            <div class="zhutihang">
+              <strong class="huanjieming">{{ row.data.huanjieMingcheng || row.data.huanjie || '流转记录' }}</strong>
+              <span v-if="row.data.suyuanMa" class="suyuanma-zhaiyao sy-dengkuan">
+                {{ row.data.suyuanMa }}
+              </span>
+              <span v-if="row.data.caozuoJuese" class="jueseming">
+                {{ huoquJueseMingcheng(row.data.caozuoJuese) }}
+              </span>
+            </div>
+            <div class="kexinhang">
+              <el-tag v-if="row.data.qianming" type="success" size="small">
+                Ed25519 已签名
+              </el-tag>
+              <span v-else class="jiuqukuaiwenzi">历史无签名</span>
+              <span v-if="row.data.danzhengHash" class="danzhengbiaoshi">
+                · 含单证指纹
+              </span>
+            </div>
           </div>
         </template>
       </el-table-column>
 
       <el-table-column label="PoW Nonce" width="110" align="center">
         <template #default="{ row }">
-          <span class="sy-dengkuan">{{ row.nonce }}</span>
+          <span class="sy-dengkuan sy-shuzidenkuan">{{ row.nonce }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="出块时间" width="175">
         <template #default="{ row }">
-          {{ geshihuaShijian(row.timestamp) }}
+          <span class="sy-shuzidenkuan">{{ syGeshihuaShijian(row.timestamp) }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="区块哈希 (缩略)" min-width="200">
+      <el-table-column label="区块哈希" min-width="190">
         <template #default="{ row }">
           <span class="sy-dengkuan" :title="row.hash">
-            {{ duanHaxi(row.hash) }}
+            {{ syDuanHaxi(row.hash) }}
           </span>
         </template>
       </el-table-column>
@@ -113,6 +108,8 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { syDuanHaxi, syGeshihuaShijian } from '../../gongju/syGeshihua.js';
+import { syHuoquJuesePeizhi } from '../../peizhi/jueseZidian.js';
 
 const props = defineProps({
   qukuaiLiebiao: {
@@ -141,21 +138,8 @@ const xianshiQukuaiLiebiao = computed(() => {
   return daoxuXianshi.value ? fuben.reverse() : fuben;
 });
 
-function duanHaxi(haxi) {
-  if (!haxi) {
-    return '-';
-  }
-  if (haxi.length <= 24) {
-    return haxi;
-  }
-  return `${haxi.slice(0, 12)}...${haxi.slice(-8)}`;
-}
-
-function geshihuaShijian(shijianchuo) {
-  if (!shijianchuo) {
-    return '-';
-  }
-  return new Date(shijianchuo).toLocaleString('zh-CN', { hour12: false });
+function huoquJueseMingcheng(jueseBiaoshi) {
+  return syHuoquJuesePeizhi(jueseBiaoshi)?.mingcheng || jueseBiaoshi;
 }
 
 function geshihuaJson(shuju) {
@@ -167,29 +151,16 @@ function geshihuaJson(shuju) {
 </script>
 
 <style scoped>
-.qukuailiulanqi {
-  border-radius: 8px;
-}
-
-.liulanqi-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .toubu-zuo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.qukuai-biaoti {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2d3d;
+.laiyuanwenzi {
+  font-size: 12px;
+  color: #606266;
 }
 
 .kuaishutishi {
@@ -197,15 +168,50 @@ function geshihuaJson(shuju) {
   color: #909399;
 }
 
-.yewuzhaiyao {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.gaodubiaoqian {
+  font-weight: 600;
+  color: #409eff;
 }
 
-.wenbenzhaiyao {
-  margin-left: 8px;
+.chuangshihang,
+.zhutihang {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.huanjieming {
+  color: #1f2d3d;
+}
+
+.suyuanma-zhaiyao {
+  font-size: 12px;
+  color: #409eff;
+  font-weight: 600;
+}
+
+.jueseming,
+.fuxinxi {
+  font-size: 12px;
   color: #606266;
+}
+
+.kexinhang {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.jiuqukuaiwenzi {
+  color: #909399;
+}
+
+.danzhengbiaoshi {
+  color: #b88230;
+  font-weight: 500;
 }
 
 .zhankaiqu {

@@ -1,19 +1,9 @@
 <template>
   <div class="jiedianjiankong">
-    <!-- 顶部标题与刷新操作 -->
-    <div class="dingbucozuo">
-      <div>
-        <h2 class="sy-yemianbiaoti">联盟链与港口节点监控</h2>
-        <p class="sy-fubiaoti">
-          实时巡检供应商（3001）、保税物流（3002）、自贸港海关（3003）三个 P2P 节点状态与账本同步情况
-        </p>
-      </div>
-      <el-button type="primary" :loading="jiazaiZhong" @click="jiazaiQuanwangShuju">
-        刷新全网状态
-      </el-button>
+    <div class="sy-yemiantoubu">
+      <h2 class="sy-yemianbiaoti">联盟链与港口节点监控</h2>
     </div>
 
-    <!-- 全网一致性状态横幅 -->
     <el-alert
       v-if="cuowuTishi"
       :title="cuowuTishi"
@@ -31,14 +21,12 @@
       class="sy-jianju-shang sy-jianju-xia"
     />
 
-    <!-- 3 个自贸港节点状态卡片 -->
     <JiedianKapianZu
       :jiedian-liebiao="jiedianLiebiao"
       :tongbu-zhong-juese="tongbuZhongJuese"
       @tongbu="chuliJiedianTongbu"
     />
 
-    <!-- 区块链账本浏览器 -->
     <QukuaiLiulanqi
       :qukuai-liebiao="qukuaiLiebiao"
       :laiyuan-mingcheng="laiyuanMingcheng"
@@ -49,7 +37,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import JiedianKapianZu from '../components/jiankong/JiedianKapianZu.vue';
 import QukuaiLiulanqi from '../components/jiankong/QukuaiLiulanqi.vue';
@@ -58,6 +46,10 @@ import {
   huoquQukuaiLiebiao,
   chufaJiedianTongbu,
 } from '../api/jiedianApi.js';
+import {
+  syQuanwangShuaxinXinhao,
+  syQuanwangShuaxinZhong,
+} from '../gongju/syShuaxinTongzhi.js';
 
 const jiazaiZhong = ref(false);
 const tongbuZhongJuese = ref('');
@@ -71,21 +63,22 @@ const lianYouxiao = ref(true);
 
 const zhuangtaiHengfuWenben = computed(() => {
   if (jiedianLiebiao.value.length === 0) {
-    return '正在获取自贸港联盟链节点状态...';
+    return '正在巡检节点状态...';
   }
   const zaixianShu = jiedianLiebiao.value.filter((xiang) => xiang.zaixian).length;
   if (quanwangYizhi.value && zaixianShu === 3) {
-    return '全网 3 个港口节点全部在线，最新区块哈希完全一致且整链校验通过';
+    return '全网 3 节点在线 · 最新区块哈希一致 · 整链校验通过';
   }
   if (quanwangYizhi.value) {
-    return `当前 ${zaixianShu} 个在线节点账本一致且校验通过（存在离线节点）`;
+    return `${zaixianShu}/3 节点在线 · 在线节点账本一致（存在离线节点）`;
   }
-  return '检测到节点离线或账本校验异常，请查看下方红色节点卡片并点击一键同步恢复';
+  return '检测到节点离线或账本校验异常，请核查异常卡片并触发同步恢复';
 });
 
 // 并发加载节点巡检状态与健康区块链账本
 async function jiazaiQuanwangShuju() {
   jiazaiZhong.value = true;
+  syQuanwangShuaxinZhong.value = true;
   cuowuTishi.value = '';
 
   try {
@@ -110,10 +103,11 @@ async function jiazaiQuanwangShuju() {
     }
   } finally {
     jiazaiZhong.value = false;
+    syQuanwangShuaxinZhong.value = false;
   }
 }
 
-// 点击节点卡片上的“一键同步恢复”
+// 点击节点卡片上的同步按钮
 async function chuliJiedianTongbu(juese) {
   tongbuZhongJuese.value = juese;
   try {
@@ -130,17 +124,11 @@ async function chuliJiedianTongbu(juese) {
   }
 }
 
+watch(syQuanwangShuaxinXinhao, () => {
+  jiazaiQuanwangShuju();
+});
+
 onMounted(() => {
   jiazaiQuanwangShuju();
 });
 </script>
-
-<style scoped>
-.dingbucozuo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-</style>

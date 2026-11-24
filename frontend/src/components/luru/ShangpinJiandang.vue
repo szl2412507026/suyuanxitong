@@ -1,8 +1,8 @@
 <template>
-  <el-card shadow="never" class="shangpinjiandang">
+  <el-card shadow="never" class="shangpinjiandang sy-kapian">
     <template #header>
-      <div class="mokuai-toubu">
-        <span class="mokuai-biaoti">1. 跨境商品批次档案</span>
+      <div class="sy-mokuaitoubu">
+        <span class="sy-mokuaibiaoti">跨境商品档案</span>
         <el-button link type="primary" size="small" @click="tianruShiliShuju">
           填入演示示例
         </el-button>
@@ -14,7 +14,7 @@
       ref="biaodanShili"
       :model="jiandangBiaodan"
       :rules="biaodanGuize"
-      label-width="92px"
+      label-width="86px"
       size="small"
       class="jiandangbiaodan"
     >
@@ -69,7 +69,7 @@
           <el-form-item label="溯源码">
             <el-input
               v-model="jiandangBiaodan.suyuanMa"
-              placeholder="留空生成 FTP-年份-序号"
+              placeholder="留空自动分配"
               clearable
             />
           </el-form-item>
@@ -93,7 +93,8 @@
       <div class="sousuolan">
         <el-input
           v-model="sousuoGuanjianci"
-          placeholder="输入溯源码关键字筛选（如 FTP-2026）"
+          placeholder="按溯源码搜索"
+          aria-label="按溯源码搜索已建档商品"
           size="small"
           clearable
           @keyup.enter="jiazaiShangpinLiebiao"
@@ -109,19 +110,19 @@
         :data="zhanshiShangpinLiebiao"
         border
         size="small"
-        max-height="360"
+        max-height="380"
         row-key="suyuanMa"
         :row-class-name="huoquHangYangshi"
-        empty-text="暂无商品档案，请先在上方建档"
+        empty-text="暂无商品档案，请先建档"
         @row-click="chuliDianjiHang"
       >
-        <el-table-column label="溯源码" width="142">
+        <el-table-column label="溯源码" width="136">
           <template #default="{ row }">
             <span class="sy-dengkuan suyuanma-wenben">{{ row.suyuanMa }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="商品名称 / 编码" min-width="150">
+        <el-table-column label="商品名称 / 批次" min-width="150">
           <template #default="{ row }">
             <div class="shangpin-ming">{{ row.shangpinMingcheng }}</div>
             <div class="shangpin-fuxinxi">
@@ -130,7 +131,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="84" align="center">
+        <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }">
             <el-tag
               v-if="row.suyuanMa === xuanzhongSuyuanMa"
@@ -145,6 +146,7 @@
               link
               type="primary"
               size="small"
+              :aria-label="`选用溯源码 ${row.suyuanMa}`"
               @click.stop="xuanzeShangpin(row)"
             >
               选用
@@ -152,10 +154,6 @@
           </template>
         </el-table-column>
       </el-table>
-
-      <div class="caozuo-tishi">
-        点击任意商品行即可回填溯源码至右侧流转上链表单
-      </div>
     </div>
   </el-card>
 </template>
@@ -201,7 +199,7 @@ const biaodanGuize = {
   ],
 };
 
-// 将最新建档的商品排在列表最前，便于演示直接点选
+// 将最新建档的商品排在列表最前，便于点选
 const zhanshiShangpinLiebiao = computed(() => {
   return [...shangpinLiebiao.value].reverse();
 });
@@ -293,24 +291,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.shangpinjiandang {
-  border-radius: 8px;
-}
-
-.mokuai-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.mokuai-biaoti {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2d3d;
-}
-
 .jiandangbiaodan {
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #ebeef5;
 }
 
@@ -339,12 +321,6 @@ onMounted(() => {
 .shangpin-fuxinxi {
   margin-top: 2px;
   font-size: 11px;
-  color: #909399;
-}
-
-.caozuo-tishi {
-  margin-top: 8px;
-  font-size: 12px;
   color: #909399;
 }
 

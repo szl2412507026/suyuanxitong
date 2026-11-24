@@ -1,38 +1,34 @@
 <template>
-  <el-card shadow="never" class="liuzhuanshanglian">
+  <el-card shadow="never" class="liuzhuanshanglian sy-kapian">
     <template #header>
-      <div class="mokuai-toubu">
-        <span class="mokuai-biaoti">3. 角色切换与签名挖矿上链</span>
-        <el-tag v-if="dangqianJuesePeizhi" type="warning" effect="plain" size="small">
-          路由至 {{ dangqianJuesePeizhi.jiedianShuoming }}
-        </el-tag>
+      <div class="sy-mokuaitoubu">
+        <span class="sy-mokuaibiaoti">角色签名上链</span>
+        <span v-if="dangqianJuesePeizhi" class="luyou-zhishi sy-shuzidenkuan">
+          {{ dangqianJuesePeizhi.jiedianShuoming }} · Ed25519
+        </span>
       </div>
     </template>
 
     <!-- 当前选中的跨境商品提示条 -->
     <el-alert
       v-if="!dangqianShangpin"
-      title="请先在左侧“跨境商品批次档案”中新建商品，或点击表格任意行选用待流转商品"
+      title="请先在左侧选择或建档商品"
       type="warning"
       show-icon
       :closable="false"
       class="sy-jianju-xia"
     />
     <div v-else class="xuanzhong-shangpin-tiao sy-jianju-xia">
-      <div>
-        <span class="tiao-biaoqian">当前流转商品：</span>
-        <el-tag type="primary" effect="dark" size="small" class="sy-dengkuan">
-          {{ dangqianShangpin.suyuanMa }}
-        </el-tag>
-        <strong class="shangpin-ming">{{ dangqianShangpin.shangpinMingcheng }}</strong>
-        <span class="shangpin-fuxinxi">
-          （{{ dangqianShangpin.shangpinBianma }} · {{ dangqianShangpin.yuanchandi }}）
-        </span>
-      </div>
+      <span class="tiao-biaoqian">当前商品</span>
+      <span class="sy-dengkuan suyuanma-zhaiyao">{{ dangqianShangpin.suyuanMa }}</span>
+      <strong class="shangpin-ming">{{ dangqianShangpin.shangpinMingcheng }}</strong>
+      <span class="shangpin-fuxinxi">
+        {{ dangqianShangpin.shangpinBianma }} · {{ dangqianShangpin.yuanchandi }}
+      </span>
     </div>
 
     <!-- 流转录入表单 -->
-    <el-form label-width="96px" class="liuzhuanbiaodan">
+    <el-form label-width="84px" class="liuzhuanbiaodan">
       <el-form-item label="操作角色">
         <el-radio-group v-model="shijianBiaodan.caozuoJuese" @change="chuliQiehuanJuese">
           <el-radio-button
@@ -43,11 +39,6 @@
             {{ jueseXiang.mingcheng }}
           </el-radio-button>
         </el-radio-group>
-        <div class="ziduanshuoming">
-          提交后由业务后端使用
-          <strong>{{ dangqianJuesePeizhi?.mingcheng }}</strong>
-          的 Ed25519 私钥签名并直连对应链节点出块
-        </div>
       </el-form-item>
 
       <el-row :gutter="12">
@@ -55,7 +46,7 @@
           <el-form-item label="流转环节">
             <el-select
               v-model="shijianBiaodan.huanjie"
-              placeholder="请选择本角色允许的流转环节"
+              placeholder="选择流转环节"
               class="quan-kuan"
             >
               <el-option
@@ -72,7 +63,7 @@
           <el-form-item label="操作地点">
             <el-input
               v-model="shijianBiaodan.didian"
-              placeholder="请输入操作港口或仓库地点"
+              placeholder="输入港口或仓库地点"
               clearable
             />
           </el-form-item>
@@ -81,16 +72,12 @@
 
       <el-form-item label="附带单证">
         <div v-if="bangdingDanzheng" class="yibangding-tishi">
-          <el-tag type="success" size="small">
-            {{ bangdingDanzheng.danzhengMingcheng }}
-          </el-tag>
+          <span class="danzheng-wenjianming">{{ bangdingDanzheng.danzhengMingcheng }}</span>
           <span class="sy-dengkuan danzheng-zhaiyao">
-            SHA-256: {{ syDuanHaxi(bangdingDanzheng.danzhengHash) }}
+            {{ syDuanHaxi(bangdingDanzheng.danzhengHash) }}
           </span>
         </div>
-        <div v-else class="weibangding-tishi">
-          未绑定电子单证（如需随本环节存证原件指纹，请在上方“电子单证存证上传”区上传或选用）
-        </div>
+        <span v-else class="weibangding-tishi">未绑定电子单证</span>
       </el-form-item>
 
       <el-form-item label="业务备注">
@@ -98,7 +85,7 @@
           v-model="shijianBiaodan.beizhu"
           type="textarea"
           :rows="2"
-          placeholder="可选，例如：铅封号 SEAL-8891，全程冷链温控 -18℃"
+          placeholder="可选，例如：铅封号 SEAL-8891，冷链 -18℃"
         />
       </el-form-item>
 
@@ -135,7 +122,7 @@
               <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.hash }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="PoW Nonce">
-              <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.nonce }}</span>
+              <span class="sy-dengkuan sy-shuzidenkuan">{{ zuixinHuizhi.qukuai?.nonce }}</span>
             </el-descriptions-item>
             <el-descriptions-item
               v-if="zuixinHuizhi.qukuai?.data?.danzhengHash"
@@ -276,25 +263,16 @@ function tiaozhuanChaxun() {
 </script>
 
 <style scoped>
-.liuzhuanshanglian {
-  border-radius: 8px;
-}
-
-.mokuai-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.mokuai-biaoti {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2d3d;
+.luyou-zhishi {
+  font-size: 12px;
+  color: #606266;
 }
 
 .xuanzhong-shangpin-tiao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 10px 14px;
   border-radius: 6px;
   background-color: #f0f9eb;
@@ -304,11 +282,16 @@ function tiaozhuanChaxun() {
 }
 
 .tiao-biaoqian {
-  color: #606266;
+  font-size: 12px;
+  color: #529b2e;
+}
+
+.suyuanma-zhaiyao {
+  font-weight: 600;
+  color: #409eff;
 }
 
 .shangpin-ming {
-  margin-left: 8px;
   color: #1f2d3d;
 }
 
@@ -325,18 +308,17 @@ function tiaozhuanChaxun() {
   width: 100%;
 }
 
-.ziduanshuoming {
-  margin-top: 6px;
-  font-size: 12px;
-  color: #606266;
-  line-height: 1.4;
-}
-
 .yibangding-tishi {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.danzheng-wenjianming {
+  font-size: 13px;
+  font-weight: 500;
+  color: #529b2e;
 }
 
 .danzheng-zhaiyao {

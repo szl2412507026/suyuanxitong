@@ -1,37 +1,30 @@
 <template>
-  <el-card shadow="never" class="danzhengshangchuan">
+  <el-card shadow="never" class="danzhengshangchuan sy-kapian">
     <template #header>
-      <div class="mokuai-toubu">
-        <div class="toubu-zuo">
-          <span class="mokuai-biaoti">2. 电子单证存证上传（可选）</span>
-          <el-tag type="info" size="small">链下存原件 + SHA-256 指纹上链</el-tag>
-        </div>
+      <div class="sy-mokuaitoubu">
+        <span class="sy-mokuaibiaoti">电子单证存证（可选）</span>
         <el-button link type="primary" size="small" @click="dakaiLishiChouti">
           从已存证单证选取
         </el-button>
       </div>
     </template>
 
-    <!-- 上传区与当前已绑定单证指纹展示 -->
     <div class="shangchuan-zhuti">
-      <el-upload
-        ref="shangchuanZujian"
-        action="#"
-        :auto-upload="true"
-        :show-file-list="false"
-        :before-upload="jiaoyanWenjian"
-        :http-request="zhixingShangchuan"
-        class="shangchuan-anniuqu"
-      >
-        <el-button type="primary" plain :loading="shangchuanZhong">
-          选择单证原件并计算 SHA-256 指纹
-        </el-button>
-        <template #tip>
-          <div class="el-upload__tip">
-            支持原产地证、报关单、检疫证明等任意文件（10MB 以内），上传后原件保存在链下 uploads/
-          </div>
-        </template>
-      </el-upload>
+      <div class="shangchuan-caozuohang">
+        <el-upload
+          ref="shangchuanZujian"
+          action="#"
+          :auto-upload="true"
+          :show-file-list="false"
+          :before-upload="jiaoyanWenjian"
+          :http-request="zhixingShangchuan"
+        >
+          <el-button type="primary" plain :loading="shangchuanZhong">
+            选择单证原件并计算 SHA-256 指纹
+          </el-button>
+        </el-upload>
+        <span class="wenjian-yueshu">支持 10MB 以内任意文件</span>
+      </div>
 
       <!-- 上传回执与绑定状态 -->
       <div v-if="bangdingDanzheng" class="danzheng-huizhi">
@@ -39,8 +32,8 @@
           <div class="wenjian-mingcheng">
             <el-tag type="success" size="small">已绑定待上链</el-tag>
             <strong>{{ bangdingDanzheng.danzhengMingcheng }}</strong>
-            <span class="wenjian-daxiao">
-              ({{ syGeshihuaWenjianDaxiao(bangdingDanzheng.wenjianDaxiao) }})
+            <span class="wenjian-daxiao sy-shuzidenkuan">
+              {{ syGeshihuaWenjianDaxiao(bangdingDanzheng.wenjianDaxiao) }}
             </span>
           </div>
           <div class="huizhi-caozuo">
@@ -60,13 +53,13 @@
         </div>
 
         <div class="zhiwen-hang">
-          <span class="zhiwen-biaoqian">SHA-256 存证指纹：</span>
+          <span class="zhiwen-biaoqian">SHA-256：</span>
           <span class="zhiwen-zhi sy-dengkuan">{{ bangdingDanzheng.danzhengHash }}</span>
         </div>
       </div>
     </div>
 
-    <!-- 已存证历史单证弹窗，方便课堂快速复用历史原件 -->
+    <!-- 已存证历史单证弹窗，方便快速复用历史原件 -->
     <el-dialog
       v-model="lishiTanchuangXianshi"
       title="链下已存证单证清单"
@@ -81,7 +74,7 @@
         empty-text="暂无已存证单证记录"
       >
         <el-table-column prop="danzhengMingcheng" label="单证原件名称" min-width="150" />
-        <el-table-column label="SHA-256 指纹 (缩略)" min-width="180">
+        <el-table-column label="SHA-256 指纹" min-width="180">
           <template #default="{ row }">
             <span class="sy-dengkuan" :title="row.danzhengHash">
               {{ syDuanHaxi(row.danzhengHash) }}
@@ -90,7 +83,7 @@
         </el-table-column>
         <el-table-column label="大小" width="84" align="right">
           <template #default="{ row }">
-            {{ syGeshihuaWenjianDaxiao(row.wenjianDaxiao) }}
+            <span class="sy-shuzidenkuan">{{ syGeshihuaWenjianDaxiao(row.wenjianDaxiao) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="130" align="center">
@@ -203,38 +196,26 @@ function qingchuDanzheng() {
 </script>
 
 <style scoped>
-.danzhengshangchuan {
-  border-radius: 8px;
-}
-
-.mokuai-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.toubu-zuo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mokuai-biaoti {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2d3d;
-}
-
 .shangchuan-zhuti {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.shangchuan-caozuohang {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wenjian-yueshu {
+  font-size: 12px;
+  color: #909399;
+}
+
 .danzheng-huizhi {
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 6px;
   border: 1px solid #d9ecff;
   background-color: #f4f9ff;
@@ -269,7 +250,7 @@ function qingchuDanzheng() {
 }
 
 .zhiwen-hang {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 12px;
   color: #303133;
   line-height: 1.5;

@@ -1,16 +1,20 @@
 <template>
-  <el-card shadow="never" class="suyuanshijianzhou">
+  <el-card shadow="never" class="suyuanshijianzhou sy-kapian">
     <template #header>
-      <div class="mokuai-toubu">
-        <span class="mokuai-biaoti">跨境全链路溯源时间轴</span>
-        <el-tag
+      <div class="sy-mokuaitoubu">
+        <span class="sy-mokuaibiaoti">跨境全链路溯源时间轴</span>
+        <span
           v-if="chaxunJieguo"
-          :type="chaxunJieguo.lianZhuangtai?.lianYouxiao ? 'success' : 'danger'"
-          size="small"
+          :class="[
+            'liantishiwenzi',
+            'sy-shuzidenkuan',
+            chaxunJieguo.lianZhuangtai?.lianYouxiao ? 'zhuangtai-zhengchang' : 'zhuangtai-yichang',
+          ]"
         >
-          {{ chaxunJieguo.lianZhuangtai?.laiyuanMingcheng || '区块链节点' }}
-          · 共 {{ chaxunJieguo.lianZhuangtai?.zongQukuaiShu || 0 }} 块
-        </el-tag>
+          {{ chaxunJieguo.lianZhuangtai?.lianYouxiao ? '整链已校验' : '账本异常' }}
+          · {{ chaxunJieguo.lianZhuangtai?.laiyuanMingcheng || '区块链节点' }}
+          （{{ chaxunJieguo.lianZhuangtai?.zongQukuaiShu || 0 }} 块）
+        </span>
       </div>
     </template>
 
@@ -28,23 +32,24 @@
 
     <el-empty
       v-else-if="!chaxunJieguo"
-      description="请在上方输入或点击快捷溯源码，查看跨境商品全链路溯源信息"
+      description="请输入或点选上方溯源码查看全链路信息"
     />
 
     <div v-else class="jieguozhuti">
-      <!-- 底层账本有效性校验横幅 -->
+      <!-- 仅在底层账本存在风险时弹出告警条 -->
       <el-alert
-        :title="lianHengfuWenben"
-        :type="chaxunJieguo.lianZhuangtai?.lianYouxiao ? 'success' : 'error'"
+        v-if="!chaxunJieguo.lianZhuangtai?.lianYouxiao"
+        :title="lianYichangWenben"
+        type="error"
         show-icon
         :closable="false"
         class="sy-jianju-xia"
       />
 
-      <!-- 模拟扫码直达链接卡片 -->
+      <!-- 扫码直达链接与快速导入验真栏 -->
       <div class="saomalianjiequ sy-jianju-xia">
         <div class="lianjie-zuo">
-          <span class="lianjie-biaoqian">扫码溯源直达链接：</span>
+          <span class="lianjie-biaoqian">扫码直达：</span>
           <span class="sy-dengkuan lianjie-dizhi">{{ saomaZhidaLianjie }}</span>
         </div>
         <div class="lianjie-caozuo">
@@ -55,12 +60,10 @@
         </div>
       </div>
 
-      <!-- 商品基础档案与链上汇总统计 -->
+      <!-- 商品基础档案 -->
       <el-descriptions :column="2" border size="small" class="sy-jianju-xia">
         <el-descriptions-item label="溯源码">
-          <el-tag type="primary" effect="dark" size="small" class="sy-dengkuan">
-            {{ chaxunJieguo.suyuanMa }}
-          </el-tag>
+          <span class="sy-dengkuan suyuanma-zhaiyao">{{ chaxunJieguo.suyuanMa }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="商品名称">
           <strong>{{ chaxunJieguo.shangpinXinxi?.shangpinMingcheng || '-' }}</strong>
@@ -79,16 +82,20 @@
         </el-descriptions-item>
       </el-descriptions>
 
-      <div class="tongjilanzu sy-jianju-xia">
-        <el-tag type="primary" effect="plain">
-          流转记录：{{ chaxunJieguo.tongji?.zongJiluShu || 0 }} 条
-        </el-tag>
-        <el-tag type="success" effect="plain">
-          Ed25519 验真通过：{{ chaxunJieguo.tongji?.yiQianmingShu || 0 }} 条
-        </el-tag>
-        <el-tag type="warning" effect="plain">
-          含电子单证：{{ chaxunJieguo.tongji?.danzhengShu || 0 }} 份
-        </el-tag>
+      <!-- 三项关键汇总指标 -->
+      <div class="tongjiwangge sy-jianju-xia">
+        <div class="tongjige">
+          <span class="tongji-shuzi sy-shuzidenkuan">{{ chaxunJieguo.tongji?.zongJiluShu || 0 }}</span>
+          <span class="tongji-biaoqian">流转记录</span>
+        </div>
+        <div class="tongjige">
+          <span class="tongji-shuzi tongji-chenggong sy-shuzidenkuan">{{ chaxunJieguo.tongji?.yiQianmingShu || 0 }}</span>
+          <span class="tongji-biaoqian">Ed25519 验真通过</span>
+        </div>
+        <div class="tongjige">
+          <span class="tongji-shuzi sy-shuzidenkuan">{{ chaxunJieguo.tongji?.danzhengShu || 0 }}</span>
+          <span class="tongji-biaoqian">含存证单证</span>
+        </div>
       </div>
 
       <!-- 流转事件时间轴 -->
@@ -109,9 +116,9 @@
             <div class="kapian-dingbu">
               <div class="huanjie-biaoti">
                 <strong>{{ xiang.huanjieMingcheng }}</strong>
-                <el-tag type="warning" size="small">
+                <span class="juese-fushuoming">
                   {{ xiang.jueseMingcheng || xiang.caozuoJuese }}
-                </el-tag>
+                </span>
               </div>
               <el-tag
                 v-if="xiang.youQianming && xiang.qianmingYouxiao === true"
@@ -129,9 +136,7 @@
               >
                 签名验真异常
               </el-tag>
-              <el-tag v-else type="info" effect="plain" size="small">
-                历史无签名区块
-              </el-tag>
+              <span v-else class="jiuqukuai-biao">历史无签名</span>
             </div>
 
             <div class="jiedian-xiangqing">
@@ -149,7 +154,7 @@
                   {{ syDuanHaxi(xiang.qukuaiHash) }}
                 </span>
               </div>
-              <div v-if="xiang.youQianming && xiang.qianmingYouxiao === false" class="qianming-yichangtishi">
+              <div v-if="xiang.youQianming && xiang.qianmingYouxiao === false" class="qianming-yichangtishi" role="alert">
                 异常原因：{{ xiang.qianmingShuoming }}
               </div>
             </div>
@@ -157,10 +162,7 @@
             <!-- 附带电子单证存证信息及原件下载测试入口 -->
             <div v-if="xiang.danzhengHash" class="danzheng-cunzhengkuai">
               <div class="danzheng-hangtou">
-                <span>
-                  <el-tag type="danger" effect="plain" size="small">单证存证</el-tag>
-                  <strong class="danzheng-ming">{{ xiang.danzhengMingcheng || '已存证单证' }}</strong>
-                </span>
+                <strong class="danzheng-ming">{{ xiang.danzhengMingcheng || '已存证单证' }}</strong>
                 <el-link
                   v-if="chazhaoDanzhengBianhao(xiang.danzhengHash)"
                   type="primary"
@@ -209,13 +211,10 @@ const props = defineProps({
 
 const emit = defineEmits(['daoru-heyan']);
 
-const lianHengfuWenben = computed(() => {
+const lianYichangWenben = computed(() => {
   const zhuangtai = props.chaxunJieguo?.lianZhuangtai;
   if (!zhuangtai) {
     return '';
-  }
-  if (zhuangtai.lianYouxiao) {
-    return `数据来自健康节点「${zhuangtai.laiyuanMingcheng}」，整链校验通过且哈希未被篡改`;
   }
   return `警告：节点「${zhuangtai.laiyuanMingcheng}」账本校验异常（${zhuangtai.jiaoyanYuanyin || '校验失败'}）`;
 });
@@ -269,22 +268,17 @@ function daoruHeyanSuyuanMa() {
 </script>
 
 <style scoped>
-.suyuanshijianzhou {
-  border-radius: 8px;
+.liantishiwenzi {
+  font-size: 12px;
 }
 
-.mokuai-toubu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
+.zhuangtai-zhengchang {
+  color: #529b2e;
 }
 
-.mokuai-biaoti {
-  font-size: 16px;
+.zhuangtai-yichang {
+  color: #f56c6c;
   font-weight: 600;
-  color: #1f2d3d;
 }
 
 .jiazaizhanwei {
@@ -323,10 +317,41 @@ function daoruHeyanSuyuanMa() {
   gap: 8px;
 }
 
-.tongjilanzu {
+.suyuanma-zhaiyao {
+  font-weight: 600;
+  color: #409eff;
+}
+
+.tongjiwangge {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tongjige {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  border: 1px solid #ebeef5;
+}
+
+.tongji-shuzi {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.tongji-chenggong {
+  color: #529b2e;
+}
+
+.tongji-biaoqian {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #606266;
 }
 
 .shijianzhoulie {
@@ -353,6 +378,16 @@ function daoruHeyanSuyuanMa() {
   gap: 8px;
   font-size: 14px;
   color: #1f2d3d;
+}
+
+.juese-fushuoming {
+  font-size: 12px;
+  color: #606266;
+}
+
+.jiuqukuai-biao {
+  font-size: 12px;
+  color: #909399;
 }
 
 .jiedian-xiangqing {
@@ -391,7 +426,6 @@ function daoruHeyanSuyuanMa() {
 }
 
 .danzheng-ming {
-  margin-left: 6px;
   color: #1f2d3d;
 }
 
