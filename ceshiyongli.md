@@ -107,4 +107,16 @@ flowchart TD
 ## 五、 补充说明
 
 1. **交互菜单脚本**：[backend/ceshiBackend.js](file:///D:/benkenshengxm/suyuanxitong/backend/ceshiBackend.js) 已通过 `node -c` 语法检查（菜单含 `[1]`~`[9]`），其调用的全部后端与链端接口均已由上述 `TC-01` ~ `TC-18` 实测通过。
-2. **下一步**：区块链端与业务后端全部测试闭环，接下来按 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 推进 **第五节（`diwujie`）：Vue 3 前端工作台与节点监控/业务录入页**。
+
+## 六、 第五、六节前后端联动与 Vite 代理实测（2026-11-24）
+
+* **测试范围**：`frontend` Vite 生产构建（`vite build`） + 五端同时在线（`2727/3001`、`2728/3002`、`2729/3003`、`4000`、`5173`）走前端 Vite `/api` 代理（`http://127.0.0.1:5173`）完成全链路接口与防篡改自愈验证。
+* **备注说明**：测试发现 Vite 默认仅绑定 `localhost` 会导致 Windows 下访问 `127.0.0.1:5173` 被拒，已在 [frontend/vite.config.js](file:///D:/benkenshengxm/suyuanxitong/frontend/vite.config.js) 显式配置 `host: '127.0.0.1'` 后复测全通过；另本机 Chrome 未开启远程调试端口，故前端 UI 采用 `vite build` + Vite 同源 `/api` 代理全链路接口验证替代浏览器自动化点测，结束已无痕还原 `blockchaindemo/data/` 与清理临时文件。
+
+| 编号 | 实测项目 | 验证要点 | 实测结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| **FE-BUILD** | 前端生产打包验证 | `npm.cmd run build`（含第五、六节全部页面与组件） | `1624` 个模块编译通过，耗时 `371ms`，退出码 `0` | ✅ 通过 |
+| **E2E-01** | Vite 入口与 `/api` 健康代理 | `GET http://127.0.0.1:5173/` 与 `/api/jiankang` | 返回 SPA HTML（含标题与 `/src/main.js`）及 `zhuangtai: 'ok'` | ✅ 通过 |
+| **E2E-02** | 三角色建档、上传与接力出块 | 建档 `FTP-2026-E2E1`、上传测试单证、三角色接力 + `403` 拦截 | `3001/3002/3003` 分别签名出块，3 节点块高同步从 `4` 增至 `7` | ✅ 通过 |
+| **E2E-03** | 消费者溯源与原件 1 字节验真 | `/api/suyuan/FTP-2026-E2E1`、旧块兼容、下载原件真/改 1 空格验真 | `yiQianmingShu=3`；原件 `yizhi`，加 1 空格即 `yicuangai`，全局盲查 `weizhaodao` | ✅ 通过 |
+| **E2E-04** | 孤立篡改定位、降级与同步修复 | 改坏 `chain-2728.json` 块 `#1` 孤立重启 → 查溯源 → 连回 `2727` 后 `/tongbu/wuliu` | 巡检精准报 `invalidIndex=1`，孤立点同步报错 `502`，时间轴降级读取海关节点，连回同步后 `quanwangYizhi=true` | ✅ 通过 |

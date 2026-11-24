@@ -8,14 +8,14 @@
 
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
-| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`wanzhengkaifabuzhou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构与业务模型；`frontend` 已安装 Vue 3 + Vue Router + Element Plus（`blockchaindemo` 与 `backend` 启动前需补跑 `npm install`） | ✅ 骨架就绪 |
+| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`wanzhengkaifabuzhou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构与业务模型，三端（`blockchaindemo`、`backend`、`frontend`）依赖全部就绪 | ✅ 已完成 |
 | 第一节 (`diyijie`) | `diyijie.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成 |
 | 第二节 (`dierjie`) | `dierjie.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，联调测试全通过 | ✅ 已完成 |
 | 第三节 (`disanjie`) | `disanjie.md`、`ceshiyongli.md` | `backend` + `blockchaindemo` | 实现电子单证上传/下载、Ed25519 角色数字签名防伪与链端验签、节点篡改定位与一键同步，联调测试全通过 | ✅ 已完成 |
 | 第四节 (`disijie`) | `disijie.md`、`ceshiyongli.md` | `backend` | 实现按溯源码聚合时间轴、单证原件防伪验真、多节点异常降级读取与交互测试菜单，端到端测试全通过（累计 18 组 / 33 个检查点） | ✅ 已完成 |
-| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 安装 Vue 3 前端依赖并搭建侧边栏布局，开发联盟链节点监控页与各角色流转存证录入台 | 🚧 规划已出 / 待编码 |
-| 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 开发消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路联调 | ⬜ 未开始 |
-| 结课部署 | `bushubuzhou.md` | 全项目 | 整理分 3 终端与前后端联调启动顺序、四大课堂演示剧本 | ⬜ 未开始 |
+| 第五节 (`diwujie`) | `diwujieguihua.md`、`diwujie.md`、`diwujiecebuzhou.md` | `frontend` | 搭建 Vue 3 + Vite + Vue Router + Element Plus 工作台，完成联盟链节点监控页与角色流转存证录入台 | ✅ 已完成 |
+| 第六节 (`diliujie`) | `diliujieguihua.md`、`diliujie.md` | `frontend` | 完成消费者扫码溯源时间轴与单证文件拖拽验真页，完成三端全链路与 Vite 代理实测 | ✅ 已完成 |
+| 结课部署 | `bushubuzhou.md` | 全项目 | 整理 5 终端启动顺序、端口号拓扑、重置说明与四大课堂演示剧本 | ✅ 已完成 |
 
 ## 各节详细清单
 
@@ -78,18 +78,18 @@
 - [x] 在 `frontend` 目录安装全部基础与组件库依赖（`vue-router ^5.5.1`、`element-plus ^2.14.8`、`@element-plus/icons-vue ^2.3.2`）
 - [x] 编写第五节规划 [diwujieguihua.md](file:///D:/benkenshengxm/suyuanxitong/diwujieguihua.md)（含 Element Plus 组件选型与业务子组件拆分）
 - [x] 配置 Vite `/api` 代理、`src/api/` 请求层、`vue-router` 路由与统一侧边栏布局
-- [ ] 开发“联盟链与港口节点监控页”（`JiedianJiankong.vue` + `JiedianKapianZu.vue` + `QukuaiLiulanqi.vue`）
-- [ ] 开发“自贸港流转与存证录入台”（`LiuzhuanLuru.vue` + `ShangpinJiandang.vue` + `DanzhengShangchuan.vue` + `LiuzhuanShanglian.vue`）
-- [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并完成三端联调验证
+- [x] 开发“联盟链与港口节点监控页”（`JiedianJiankong.vue` + `JiedianKapianZu.vue` + `QukuaiLiulanqi.vue`）
+- [x] 开发“自贸港流转与存证录入台”（`LiuzhuanLuru.vue` + `ShangpinJiandang.vue` + `DanzhengShangchuan.vue` + `LiuzhuanShanglian.vue`）
+- [x] 编写 [diwujie.md](file:///D:/benkenshengxm/suyuanxitong/diwujie.md) 与 [diwujiecebuzhou.md](file:///D:/benkenshengxm/suyuanxitong/diwujiecebuzhou.md) 并完成构建与三端代理联调验证
 
 ### 第六节：Vue 3 消费者溯源与验真页（`diliujie`）
 
-- [ ] 编写 `diliujieguihua.md`（溯源时间轴与文件验真交互设计）
-- [ ] 开发“消费者扫码溯源查询页”（输入溯源码展示完整跨境时间轴、签名节点与存证摘要）
-- [ ] 开发“单证原件验真模块”（拖入文件实时比对链上指纹，展示通过/篡改结果）
-- [ ] 编写 `diliujie.md`
+- [x] 编写 [diliujieguihua.md](file:///D:/benkenshengxm/suyuanxitong/diliujieguihua.md)（溯源时间轴与文件验真交互设计）
+- [x] 开发“消费者扫码溯源查询页”（`SuyuanChaxun.vue` + `SuyuanShijianzhou.vue`：支持 `/chaxun?suyuanMa=...`、商品档案、签名校验徽章与存证原件下载）
+- [x] 开发“单证原件验真模块”（`DanzhengHeyan.vue`：拖拽上传重算 SHA-256、五态结论展示与真伪指纹并排对比）
+- [x] 编写 [diliujie.md](file:///D:/benkenshengxm/suyuanxitong/diliujie.md) 并完成前端构建及全链路代理验真测试
 
 ### 结课联调与部署（`bushubuzhou`）
 
-- [ ] 整理分 3 个终端启动区块链节点 + 后端 + 前端的完整启动顺序与组网说明
-- [ ] 整理 `bushubuzhou.md`（含环境检查、启动步骤、四大课堂演示剧本）
+- [x] 整理分 3 个终端启动区块链节点 + 后端 + 前端的完整启动顺序与组网说明
+- [x] 整理 [bushubuzhou.md](file:///D:/benkenshengxm/suyuanxitong/bushubuzhou.md)（含环境检查、启动步骤、数据重置与四大课堂演示剧本）

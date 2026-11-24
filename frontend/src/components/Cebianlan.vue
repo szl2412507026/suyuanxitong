@@ -2,8 +2,11 @@
   <aside class="cebianlan">
     <!-- 顶部品牌标题区 -->
     <div class="dingbulogo">
-      <div class="logobiaoti">自贸港跨境溯源链</div>
-      <div class="logofubiaoti">区块链存证与多方协同台</div>
+      <img src="/pic2.png" alt="校徽Logo" class="logotupian" />
+      <div class="logowenben">
+        <div class="logobiaoti">自贸港跨境溯源链</div>
+        <div class="logofubiaoti">区块链存证与多方协同台</div>
+      </div>
     </div>
 
     <!-- 侧边菜单导航 -->
@@ -74,20 +77,38 @@ onMounted(() => {
 }
 
 .dingbulogo {
-  padding: 20px 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.logotupian {
+  width: 34px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.logowenben {
+  min-width: 0;
+}
+
 .logobiaoti {
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.3;
   font-weight: 600;
   color: #ffffff;
+  white-space: nowrap;
 }
 
 .logofubiaoti {
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 12px;
+  line-height: 1.3;
   color: #9cb2c9;
+  white-space: nowrap;
 }
 
 .caidanzu {

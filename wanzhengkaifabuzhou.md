@@ -154,7 +154,26 @@
 5. 更新 `backend/ceshiBackend.js`
    - 增加菜单 `[8]`（查询时间轴）与 `[9]`（单证原件验真测试）。
 
-## 当前运行与检验命令（第 1~4 节完整联调）
+## 阶段 5（第五节 `diwujie`）：Vue 3 前端工作台与节点监控 / 录入页
+
+1. 安装依赖与配置底座：
+   - `frontend` 安装 `vue-router`、`element-plus`、`@element-plus/icons-vue`。
+   - 更新 `frontend/vite.config.js`（`host: '127.0.0.1'`、`port: 5173`、`/api` 代理至 `http://127.0.0.1:4000`）、`index.html`、`style.css`、`main.js`。
+   - 新建 `frontend/src/router/index.js`、`peizhi/jueseZidian.js`、`gongju/syGeshihua.js`、`api/`（`syQingqiu.js`、`jiedianApi.js`、`shangpinApi.js`、`danzhengApi.js`、`suyuanApi.js`）、`components/Cebianlan.vue`、`App.vue`。
+2. 联盟链与港口节点监控页：
+   - 新建 `components/jiankong/JiedianKapianZu.vue`（3 节点卡片、篡改块定位与同步触发）与 `QukuaiLiulanqi.vue`（`el-table` + 展开 JSON），组装至 `pages/JiedianJiankong.vue`。
+3. 自贸港流转与单证存证录入台：
+   - 新建 `components/luru/ShangpinJiandang.vue`、`DanzhengShangchuan.vue`、`LiuzhuanShanglian.vue`，组装至 `pages/LiuzhuanLuru.vue`。
+
+## 阶段 6（第六节 `diliujie`）与结课部署
+
+1. 消费者扫码溯源与单证防伪验真页：
+   - 新建 `components/chaxun/SuyuanShijianzhou.vue`（商品档案、直达扫码链接、Ed25519 签名验证时间轴、原件匹配下载）与 `DanzhengHeyan.vue`（拖拽重算 SHA-256 与五态真伪对比）。
+   - 更新 `pages/SuyuanChaxun.vue`（支持 `/chaxun?suyuanMa=...` 查询联动与快捷溯源码点选）。
+2. 结课部署文档：
+   - 编写 `diliujie.md` 与 `bushubuzhou.md`，完成五端联调运行命令与四大课堂演示剧本整理。
+
+## 当前运行与检验命令（全三端完整联调）
 
 1. 终端 1~3 启动 3 个区块链节点（目录 `D:\benkenshengxm\suyuanxitong\blockchaindemo`）：
    ```cmd
@@ -176,18 +195,16 @@
    npm start
    ```
 
-3. 终端 5 启动交互测试菜单（目录 `D:\benkenshengxm\suyuanxitong\backend`）：
+3. 终端 5 启动前端工作台（目录 `D:\benkenshengxm\suyuanxitong\frontend`）：
    ```cmd
-   chcp 65001
-   npm run ceshi
+   npm run dev
    ```
-   菜单对应操作：`[1]` 巡检节点 → `[2]` 商品建档 → `[5]` 后端拦截 → `[6]` 单证上传 → `[4]` 签名上链 → `[7]` 链端防伪造 → `[8]` 查时间轴 → `[9]` 原件验真。
+   打开 `http://127.0.0.1:5173/`（详见 `bushubuzhou.md`）。
 
 ## 当前总体进度与待办
 
-1. **已完成并实测通过**：
-   - `blockchaindemo` 链端（第一节 + 第三节验签）：全部完成。
-   - `backend` 业务后端（第二、三、四节）：全部完成，18 组端到端自动化用例（`TC-01` ~ `TC-18`）全通过，记录在 `ceshiyongli.md`。
-2. **尚未开始**：
-   - `frontend`（Vue 3 + Vite）：仅初始化模板且未安装 `node_modules`，待推进第五节（`diwujie`：节点监控台与流转存证录入页）和第六节（`diliujie`：消费者扫码溯源与文件拖拽验真页）。
-   - 结课部署文档 `bushubuzhou.md`。
+1. **全三端开发与文档均已完成**：
+   - `blockchaindemo` 链端（第一节 + 第三节链端验签）：已完成。
+   - `backend` 业务后端（第二、三、四节）：已完成，18 组用例（`TC-01` ~ `TC-18`）全通过。
+   - `frontend` Vue 3 前端（第五、六节）：已完成，支持节点监控、流转存证录入、扫码时间轴与单证原件验真，`vite build` 与 Vite `/api` 代理全链路测试通过（详见 `ceshiyongli.md`）。
+   - 全套教学与演示文档（`diyijie.md` ~ `diliujie.md`、`bushubuzhou.md`）已齐备。
