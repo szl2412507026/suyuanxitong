@@ -9,7 +9,7 @@
 1. **理解区块链核心机制**：掌握区块结构、SHA-256 哈希链、工作量证明（PoW）、TCP P2P 广播同步与最长合法链共识。
 2. **掌握“链上 + 链下”协同架构**：理解为什么大文件与业务明细放链下后端，关键流转状态与文件指纹（Hash）放链上。
 3. **理解多方互信与防伪造**：通过多端口节点模拟港口贸易多方角色，结合数字签名（Ed25519）解决“链上防篡改”之外的“防冒充签发”问题。
-4. **三端完整落地能力**：打通 **区块链节点端 → Node.js 业务后端 → React 前端工作台** 的全栈联调。
+4. **三端完整落地能力**：打通 **区块链节点端 → Node.js 业务后端 → Vue 3 前端工作台** 的全栈联调。
 
 ---
 
@@ -19,7 +19,7 @@
 
 ```mermaid
 flowchart LR
-    FE["frontend\n(React + Vite 前端工作台)"] -->|"REST API (HTTP)"| BE["backend\n(Express 业务后端)"]
+    FE["frontend\n(Vue 3 + Vite + Element Plus 前端工作台)"] -->|"REST API (HTTP)"| BE["backend\n(Express 业务后端)"]
     BE -->|"按角色路由 HTTP 请求"| N1["blockchaindemo 节点 1\n海外供应商 (API:3001 / P2P:2727)"]
     BE -->|"按角色路由 HTTP 请求"| N2["blockchaindemo 节点 2\n保税物流仓 (API:3002 / P2P:2728)"]
     BE -->|"按角色路由 HTTP 请求"| N3["blockchaindemo 节点 3\n自贸港海关 (API:3003 / P2P:2729)"]
@@ -50,9 +50,9 @@ flowchart LR
   * 文件上传：`multer`（^2.5.0，接收原产地证、报关单、检验检疫证明）
   * 链下存储：本地 JSON 文件 + `uploads/` 原件目录（课堂零配置可运行）
 * **前端（`frontend`）**
-  * 核心框架：**React（^19.3.1）+ Vite（^8.3.6）**
-  * 路由与请求：`react-router-dom`（^7.18.5）、原生 `fetch`
-  * 界面定位：管理工作台 + 消费者溯源查询页
+  * 核心框架：**Vue 3（^3.5.44）+ Vite（^8.3.6）**
+  * 组件库与路由：**Element Plus（^2.14.8）+ `@element-plus/icons-vue`（^2.3.2）+ `vue-router`（^5.5.1）**，原生 `fetch`
+  * 界面定位：管理工作台（节点监控、业务流转存证录入）+ 消费者溯源与原件验真页
 
 ---
 

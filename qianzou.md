@@ -33,7 +33,7 @@
 suyuanxitong/
 ├── blockchaindemo/    # 区块链节点端（课程提供基础原型，后续分 3 个终端启动）
 ├── backend/           # 业务后端（Express + 文件上传 + 链上链下桥梁）
-├── frontend/          # 前端工作台（React + Vite）
+├── frontend/          # 前端工作台（Vue 3 + Vite + Element Plus）
 └── .gitignore         # 根目录 Git 忽略规则
 ```
 
@@ -114,7 +114,7 @@ npm install express cors multer
 
 各依赖用途：
 - `express`：搭建业务后端 REST API 服务
-- `cors`：解决前端 React 开发服务器（如 `5173` 端口）调用后端（如 `4000` 端口）的跨域问题
+- `cors`：解决前端 Vue 开发服务器（如 `5173` 端口）调用后端（如 `4000` 端口）的跨域问题（也可搭配 Vite 代理）
 - `multer`：接收前端上传的电子单证原件（原产地证、报关单、检验检疫证明）
 
 > 说明：由于 Node.js v18+ 已原生内置 `fetch` 和 `crypto`，后续后端调用区块链节点 HTTP 接口、计算文件 SHA-256 指纹与 Ed25519 数字签名都直接使用原生能力，无需安装多余第三方包。
@@ -127,20 +127,20 @@ cd ..
 
 ---
 
-## 4. 前端（`frontend`）初始化 React + Vite 与安装依赖
+## 4. 前端（`frontend`）初始化 Vue 3 + Vite 与安装依赖
 
 > 注意：如果你此前在 `frontend` 里已经运行过 `npm init -y` 生成了一个空的 `package.json`，用 Vite 脚手架初始化时请先清空 `frontend` 目录（删掉占位 `package.json`），或者直接覆盖生成，避免脚手架提示目录非空。
 
-### 4.1 使用 Vite 创建 React 工程
+### 4.1 使用 Vite 创建 Vue 3 工程
 
-在根目录 `suyuanxitong/` 下执行（或进入空目录 `frontend/` 执行 `npm create vite@latest . -- --template react`）：
+在根目录 `suyuanxitong/` 下执行（或进入空目录 `frontend/` 执行 `npm create vite@latest . -- --template vue`）：
 
 ```bash
-npm create vite@latest frontend -- --template react
+npm create vite@latest frontend -- --template vue
 ```
 
 如果命令行交互提示选择框架和变体，依次选择：
-- **Framework**：`React`
+- **Framework**：`Vue`
 - **Variant**：`JavaScript`（如需 TypeScript 也可按班级情况自选，本课程默认 JavaScript）
 
 ### 4.2 安装前端依赖
@@ -152,10 +152,10 @@ cd frontend
 npm install
 ```
 
-再补充安装前端路由库（用于多页面切换：节点监控页、角色录入台、消费者扫码溯源页）：
+再补充安装前端路由库与 UI 组件库（用于多页面切换与后台/时间轴组件展示）：
 
 ```bash
-npm install react-router-dom
+npm install vue-router element-plus @element-plus/icons-vue
 ```
 
 返回根目录：
@@ -188,7 +188,7 @@ suyuanxitong/
     ├── node_modules/        ✅ 已生成
     ├── index.html
     ├── vite.config.js
-    ├── package.json         ✅ 含 react、react-dom、react-router-dom、vite
+    ├── package.json         ✅ 含 vue、vue-router、element-plus、@element-plus/icons-vue、vite
     └── src/
 ```
 

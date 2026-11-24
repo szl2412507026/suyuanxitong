@@ -8,7 +8,7 @@
 
 | 阶段 / 章节 | 对应文档 | 涉及工程 | 核心教学内容与产出 | 状态 |
 | --- | --- | --- | --- | --- |
-| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`wanzhengkaifabuzhou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构与业务模型；`blockchaindemo` 与 `backend` 已装好依赖，`frontend` 已切为 Vue 3 + Vite 模板（待装依赖） | ✅ 骨架就绪 |
+| 课前准备与前奏 | `jishufangan.md`、`jindu.md`、`qianzou.md`、`wanzhengkaifabuzhou.md`、`.gitignore` | 根目录 + 三端骨架 | 确定三端架构与业务模型；`frontend` 已安装 Vue 3 + Vue Router + Element Plus（`blockchaindemo` 与 `backend` 启动前需补跑 `npm install`） | ✅ 骨架就绪 |
 | 第一节 (`diyijie`) | `diyijie.md` | `blockchaindemo` | 修复链端 Bug，支持结构化溯源数据、本地持久化、3 终端启动与交互录入；3 节点上链同步与篡改纠偏均已实测通过 | ✅ 已完成 |
 | 第二节 (`dierjie`) | `dierjie.md`、`ceshiyongli.md` | `backend` | 搭建 Express 后端骨架、自贸港角色配置、商品批次档案与链节点客户端封装，联调测试全通过 | ✅ 已完成 |
 | 第三节 (`disanjie`) | `disanjie.md`、`ceshiyongli.md` | `backend` + `blockchaindemo` | 实现电子单证上传/下载、Ed25519 角色数字签名防伪与链端验签、节点篡改定位与一键同步，联调测试全通过 | ✅ 已完成 |
@@ -28,7 +28,7 @@
 - [x] 编写零基础建项目指南 [qianzou.md](file:///D:/benkenshengxm/suyuanxitong/qianzou.md)
 - [x] 编写总览开发步骤 [wanzhengkaifabuzhou.md](file:///D:/benkenshengxm/suyuanxitong/wanzhengkaifabuzhou.md)
 - [x] 完成 `blockchaindemo` 与 `backend`（`express` / `cors` / `multer`）的依赖配置（注：若当前工作区无 `node_modules`，联调启动前需三端各自补执行 `npm install`）
-- [ ] 在更换后的 `frontend`（Vue 3 + Vite）目录执行 `npm install` 并安装 `vue-router`（第五节启动前执行）
+- [x] 在更换后的 `frontend`（Vue 3 + Vite）目录安装依赖（`vue`、`vue-router`、`element-plus`、`@element-plus/icons-vue` 已就绪）
 
 ### 第一节：区块链端重构与多节点互通（`diyijie`）
 
@@ -74,12 +74,12 @@
 
 ### 第五节：Vue 3 前端工作台与业务录入页（`diwujie`）
 
-- [x] 使用 Vite 初始化 `frontend` 模板（`vue ^3.5.44` + `vite ^8.3.6`）并清空示例样板
-- [x] 编写第五节规划 [diwujieguihua.md](file:///D:/benkenshengxm/suyuanxitong/diwujieguihua.md)
-- [ ] 在 `frontend` 目录安装依赖（`npm install` 及 `vue-router`）并配置 Vite `/api` 代理
-- [ ] 搭建统一侧边栏布局与 `sy-` 公共样式前缀
-- [ ] 开发“联盟链与港口节点监控页”（展示 3 节点状态、区块列表、载荷详情、链校验指示灯与一键同步）
-- [ ] 开发“自贸港流转与存证录入台”（切换角色身份、商品建档/选择、上传单证并一键签名上链）
+- [x] 使用 Vite 初始化 `frontend` 模板并清空示例样板（`vue ^3.5.44` + `vite ^8.3.6`）
+- [x] 在 `frontend` 目录安装全部基础与组件库依赖（`vue-router ^5.5.1`、`element-plus ^2.14.8`、`@element-plus/icons-vue ^2.3.2`）
+- [x] 编写第五节规划 [diwujieguihua.md](file:///D:/benkenshengxm/suyuanxitong/diwujieguihua.md)（含 Element Plus 组件选型与业务子组件拆分）
+- [ ] 配置 Vite `/api` 代理、`src/api/` 请求层、`vue-router` 路由与统一侧边栏布局
+- [ ] 开发“联盟链与港口节点监控页”（`JiedianJiankong.vue` + `JiedianKapianZu.vue` + `QukuaiLiulanqi.vue`）
+- [ ] 开发“自贸港流转与存证录入台”（`LiuzhuanLuru.vue` + `ShangpinJiandang.vue` + `DanzhengShangchuan.vue` + `LiuzhuanShanglian.vue`）
 - [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并完成三端联调验证
 
 ### 第六节：Vue 3 消费者溯源与验真页（`diliujie`）
