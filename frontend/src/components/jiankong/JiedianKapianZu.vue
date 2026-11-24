@@ -23,9 +23,21 @@
                 API {{ jiedian.apiPort || '-' }} · P2P {{ jiedian.p2pPort || '-' }}
               </div>
             </div>
-            <el-tag :type="huoquZhuangtaiTagLeixing(jiedian)" effect="dark" size="small">
-              {{ huoquZhuangtaiWenben(jiedian) }}
-            </el-tag>
+            <span
+              :class="[
+                'zhuangtaijiaonang',
+                !jiedian.zaixian ? 'jiaonang-lixian' : jiedian.valid ? 'jiaonang-zaixian' : 'jiaonang-yichang',
+              ]"
+            >
+              <span
+                :class="[
+                  'jiaonangdian',
+                  !jiedian.zaixian ? '' : jiedian.valid ? 'sy-maichong-lu' : 'sy-maichong-hong',
+                ]"
+                aria-hidden="true"
+              ></span>
+              <span>{{ huoquZhuangtaiWenben(jiedian) }}</span>
+            </span>
           </div>
         </template>
 
@@ -93,13 +105,6 @@ defineProps({
 
 const emit = defineEmits(['tongbu']);
 
-function huoquZhuangtaiTagLeixing(jiedian) {
-  if (!jiedian.zaixian) {
-    return 'info';
-  }
-  return jiedian.valid ? 'success' : 'danger';
-}
-
 function huoquZhuangtaiWenben(jiedian) {
   if (!jiedian.zaixian) {
     return '离线';
@@ -123,12 +128,12 @@ function dianjiTongbu(juese) {
 }
 
 .kapian-yichang {
-  border: 1px solid #f56c6c;
-  background-color: #fff6f6;
+  border-color: rgba(255, 59, 48, 0.45);
+  background-color: rgba(255, 245, 245, 0.92);
 }
 
 .kapian-lixian {
-  opacity: 0.85;
+  opacity: 0.78;
 }
 
 .kapian-toubu {
@@ -141,13 +146,57 @@ function dianjiTongbu(juese) {
 .jiedianming {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2d3d;
+  color: var(--sy-zhuzi);
 }
 
 .jiedianduankou {
   margin-top: 3px;
   font-size: 12px;
-  color: #909399;
+  color: var(--sy-cizi);
+}
+
+.zhuangtaijiaonang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.jiaonangdian {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.jiaonang-zaixian {
+  background-color: rgba(40, 205, 65, 0.14);
+  color: #1f8f34;
+}
+
+.jiaonang-zaixian .jiaonangdian {
+  background-color: #28cd41;
+}
+
+.jiaonang-yichang {
+  background-color: rgba(255, 59, 48, 0.14);
+  color: #d92d20;
+}
+
+.jiaonang-yichang .jiaonangdian {
+  background-color: #ff3b30;
+}
+
+.jiaonang-lixian {
+  background-color: rgba(142, 142, 147, 0.16);
+  color: #636366;
+}
+
+.jiaonang-lixian .jiaonangdian {
+  background-color: #8e8e93;
 }
 
 .zhibiaowangge {
@@ -160,25 +209,26 @@ function dianjiTongbu(juese) {
 .zhibiaoxiang {
   display: flex;
   flex-direction: column;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background-color: #f8fafc;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: rgba(242, 244, 248, 0.78);
+  border: 1px solid rgba(60, 60, 67, 0.05);
 }
 
 .zhibiao-biaoqian {
   font-size: 12px;
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .zhibiao-shuzi {
-  margin-top: 2px;
-  font-size: 20px;
+  margin-top: 3px;
+  font-size: 21px;
   font-weight: 700;
-  color: #1f2d3d;
+  color: var(--sy-zhuzi);
 }
 
 .kuaigaoshu {
-  color: #409eff;
+  color: #007aff;
 }
 
 .haxihang {
@@ -190,12 +240,12 @@ function dianjiTongbu(juese) {
 }
 
 .biaoqian {
-  color: #606266;
+  color: var(--sy-cizi);
   flex-shrink: 0;
 }
 
 .neirong {
-  color: #303133;
+  color: var(--sy-zhuzi);
   text-align: right;
   font-size: 12px;
 }
@@ -203,9 +253,9 @@ function dianjiTongbu(juese) {
 .yichangtishi {
   margin-top: 10px;
   padding: 8px 10px;
-  border-radius: 4px;
-  background-color: #fef0f0;
-  color: #f56c6c;
+  border-radius: 8px;
+  background-color: rgba(255, 59, 48, 0.08);
+  color: #d92d20;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -213,7 +263,7 @@ function dianjiTongbu(juese) {
 .kapian-dibu {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid rgba(60, 60, 67, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -222,15 +272,15 @@ function dianjiTongbu(juese) {
 
 .jiaoyanwenzi {
   font-size: 12px;
-  color: #909399;
+  color: var(--sy-cizi);
 }
 
 .wenzi-zhengchang {
-  color: #529b2e;
+  color: #1f8f34;
 }
 
 .wenzi-yichang {
-  color: #f56c6c;
+  color: #d92d20;
   font-weight: 600;
 }
 </style>

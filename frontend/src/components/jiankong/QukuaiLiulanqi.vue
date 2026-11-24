@@ -43,7 +43,15 @@
               </div>
             </div>
             <div class="zaihebiaoti">区块载荷原始数据 (data)：</div>
-            <pre class="zaihejson sy-dengkuan">{{ geshihuaJson(row.data) }}</pre>
+            <div class="zhongduan-he">
+              <div class="zhongduan-toubu" aria-hidden="true">
+                <span class="dian-hong"></span>
+                <span class="dian-huang"></span>
+                <span class="dian-lv"></span>
+                <span class="zhongduan-biaoti">block-{{ row.index }}.json</span>
+              </div>
+              <pre class="zaihejson sy-dengkuan">{{ geshihuaJson(row.data) }}</pre>
+            </div>
           </div>
         </template>
       </el-table-column>
@@ -215,8 +223,8 @@ function geshihuaJson(shuju) {
 }
 
 .zhankaiqu {
-  padding: 12px 20px;
-  background-color: #fafafa;
+  padding: 14px 20px;
+  background-color: rgba(242, 244, 248, 0.55);
 }
 
 .haxiduibi {
@@ -224,25 +232,68 @@ function geshihuaJson(shuju) {
   flex-direction: column;
   gap: 6px;
   font-size: 12px;
-  color: #303133;
-  margin-bottom: 10px;
+  color: var(--sy-zhuzi);
+  margin-bottom: 12px;
 }
 
 .zaihebiaoti {
   font-size: 12px;
   font-weight: 600;
-  color: #606266;
+  color: var(--sy-cizi);
   margin-bottom: 6px;
+}
+
+.zhongduan-he {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+.zhongduan-toubu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background-color: #252b36;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dian-hong,
+.dian-huang,
+.dian-lv {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dian-hong {
+  background-color: #ff5f57;
+}
+
+.dian-huang {
+  background-color: #febc2e;
+}
+
+.dian-lv {
+  background-color: #28c840;
+}
+
+.zhongduan-biaoti {
+  margin-left: 6px;
+  font-size: 11px;
+  color: #9aa4b2;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 .zaihejson {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 4px;
-  background-color: #1e293b;
-  color: #e2e8f0;
+  padding: 12px 14px;
+  background-color: #1c212b;
+  color: #e5e9f0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
   overflow-x: auto;
 }
 </style>

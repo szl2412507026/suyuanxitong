@@ -27,36 +27,38 @@
       </div>
 
       <!-- 上传回执与绑定状态 -->
-      <div v-if="bangdingDanzheng" class="danzheng-huizhi">
-        <div class="huizhi-dingbu">
-          <div class="wenjian-mingcheng">
-            <el-tag type="success" size="small">已绑定待上链</el-tag>
-            <strong>{{ bangdingDanzheng.danzhengMingcheng }}</strong>
-            <span class="wenjian-daxiao sy-shuzidenkuan">
-              {{ syGeshihuaWenjianDaxiao(bangdingDanzheng.wenjianDaxiao) }}
-            </span>
+      <transition name="sy-danru">
+        <div v-if="bangdingDanzheng" class="danzheng-huizhi">
+          <div class="huizhi-dingbu">
+            <div class="wenjian-mingcheng">
+              <el-tag type="success" size="small">已绑定待上链</el-tag>
+              <strong>{{ bangdingDanzheng.danzhengMingcheng }}</strong>
+              <span class="wenjian-daxiao sy-shuzidenkuan">
+                {{ syGeshihuaWenjianDaxiao(bangdingDanzheng.wenjianDaxiao) }}
+              </span>
+            </div>
+            <div class="huizhi-caozuo">
+              <el-link
+                v-if="bangdingDanzheng.danzhengBianhao"
+                type="primary"
+                :href="pinjieXiazaiDizhi(bangdingDanzheng.danzhengBianhao)"
+                target="_blank"
+                underline="never"
+              >
+                下载原件测试
+              </el-link>
+              <el-button link type="danger" size="small" @click="qingchuDanzheng">
+                清除绑定
+              </el-button>
+            </div>
           </div>
-          <div class="huizhi-caozuo">
-            <el-link
-              v-if="bangdingDanzheng.danzhengBianhao"
-              type="primary"
-              :href="pinjieXiazaiDizhi(bangdingDanzheng.danzhengBianhao)"
-              target="_blank"
-              underline="never"
-            >
-              下载原件测试
-            </el-link>
-            <el-button link type="danger" size="small" @click="qingchuDanzheng">
-              清除绑定
-            </el-button>
-          </div>
-        </div>
 
-        <div class="zhiwen-hang">
-          <span class="zhiwen-biaoqian">SHA-256：</span>
-          <span class="zhiwen-zhi sy-dengkuan">{{ bangdingDanzheng.danzhengHash }}</span>
+          <div class="zhiwen-hang">
+            <span class="zhiwen-biaoqian">SHA-256：</span>
+            <span class="zhiwen-zhi sy-dengkuan">{{ bangdingDanzheng.danzhengHash }}</span>
+          </div>
         </div>
-      </div>
+      </transition>
     </div>
 
     <!-- 已存证历史单证弹窗，方便快速复用历史原件 -->
@@ -215,10 +217,10 @@ function qingchuDanzheng() {
 }
 
 .danzheng-huizhi {
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid #d9ecff;
-  background-color: #f4f9ff;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 122, 255, 0.2);
+  background-color: rgba(0, 122, 255, 0.055);
 }
 
 .huizhi-dingbu {

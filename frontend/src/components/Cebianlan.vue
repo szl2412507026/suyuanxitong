@@ -13,9 +13,6 @@
     <el-menu
       :default-active="dangqianLuyou"
       class="caidanzu"
-      background-color="#1d2b3a"
-      text-color="#bfcbd9"
-      active-text-color="#409eff"
       router
     >
       <el-menu-item index="/jiankong">
@@ -35,7 +32,6 @@
     <!-- 底部快捷刷新全网状态按钮 -->
     <div class="dibu-shuaxinqu">
       <el-button
-        type="primary"
         size="small"
         class="shuaxinquanwang-anniu"
         :icon="Refresh"
@@ -54,7 +50,13 @@
       :aria-label="`业务后端 4000 端口状态：${houduanZaixian ? '已连接' : '未连接'}，点击重新检测`"
       @click="jianceHouduan"
     >
-      <span :class="['zhuangtaidian', houduanZaixian ? 'zaixian' : 'lixian']" aria-hidden="true"></span>
+      <span
+        :class="[
+          'zhuangtaidian',
+          houduanZaixian ? 'zaixian sy-maichong-lu' : 'lixian sy-maichong-hong',
+        ]"
+        aria-hidden="true"
+      ></span>
       <span>业务后端 (4000): {{ houduanZaixian ? '已连接' : '未连接' }}</span>
     </button>
   </aside>
@@ -128,7 +130,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: #1d2b3a;
+  background: transparent;
   color: #ffffff;
 }
 
@@ -136,7 +138,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 18px 14px 16px;
+  padding: 18px 16px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -169,25 +171,62 @@ onMounted(() => {
 
 .caidanzu {
   flex: 1;
+  padding: 10px;
   border-right: none;
+  background-color: transparent;
+}
+
+.caidanzu :deep(.el-menu-item) {
+  height: 40px;
+  line-height: 40px;
+  margin-bottom: 4px;
+  padding: 0 12px !important;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #bfcbd9;
+  background-color: transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s var(--sy-tanxing-quxian);
+}
+
+.caidanzu :deep(.el-menu-item:hover) {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+.caidanzu :deep(.el-menu-item:active) {
+  transform: scale(0.98);
+}
+
+.caidanzu :deep(.el-menu-item.is-active) {
+  background-color: rgba(0, 122, 255, 0.24);
+  color: #7cc0ff;
+  font-weight: 600;
+}
+
+.caidanzu :deep(.el-menu-item .el-icon) {
+  font-size: 16px;
 }
 
 .dibu-shuaxinqu {
-  padding: 12px 14px;
+  padding: 10px 14px 12px;
 }
 
 .shuaxinquanwang-anniu.el-button {
   width: 100%;
-  background-color: rgba(64, 158, 255, 0.14);
-  border-color: rgba(64, 158, 255, 0.45);
-  color: #cfe6ff;
+  height: 34px;
+  border-radius: 8px;
+  background-color: rgba(0, 122, 255, 0.16);
+  border: 1px solid rgba(64, 158, 255, 0.45);
+  color: #d8ecff;
+  font-weight: 500;
 }
 
 .shuaxinquanwang-anniu.el-button:hover,
 .shuaxinquanwang-anniu.el-button:focus-visible,
 .shuaxinquanwang-anniu.el-button:active {
-  background-color: rgba(64, 158, 255, 0.28);
-  border-color: #409eff;
+  background-color: rgba(0, 122, 255, 0.3);
+  border-color: #409cff;
   color: #ffffff;
 }
 
@@ -196,7 +235,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 18px;
+  padding: 13px 16px;
   border: none;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   background: transparent;
@@ -204,12 +243,13 @@ onMounted(() => {
   font-size: 12px;
   color: #cbd5e1;
   text-align: left;
-  transition: background-color 0.2s;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .dibuzhuangtai:hover,
 .dibuzhuangtai:focus-visible {
   background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
   outline: none;
 }
 
@@ -218,13 +258,14 @@ onMounted(() => {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .zhuangtaidian.zaixian {
-  background-color: #67c23a;
+  background-color: #28cd41;
 }
 
 .zhuangtaidian.lixian {
-  background-color: #f56c6c;
+  background-color: #ff3b30;
 }
 </style>

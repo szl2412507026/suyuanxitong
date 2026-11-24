@@ -1,10 +1,14 @@
 <template>
   <el-container class="zhukuangjia">
-    <el-aside width="220px" class="zuocequ">
+    <el-aside width="236px" class="zuocequ">
       <Cebianlan />
     </el-aside>
     <el-main class="zhuneirong">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <transition name="sy-yemianqiehuan" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </el-main>
   </el-container>
 </template>
@@ -16,15 +20,19 @@ import Cebianlan from './components/Cebianlan.vue';
 <style scoped>
 .zhukuangjia {
   height: 100vh;
+  background: transparent;
 }
 
 .zuocequ {
   overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--sy-cebianlan-boli);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 .zhuneirong {
-  padding: 20px 24px;
-  background-color: #f5f7fa;
+  padding: 24px 28px;
+  background: transparent;
   overflow-y: auto;
 }
 </style>

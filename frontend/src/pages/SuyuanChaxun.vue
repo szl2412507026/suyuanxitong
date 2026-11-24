@@ -217,32 +217,39 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  border: 1px solid #d9ecff;
-  background-color: #f4f9ff;
-  color: #409eff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 122, 255, 0.22);
+  background-color: rgba(0, 122, 255, 0.06);
+  color: #007aff;
   font-family: inherit;
   font-size: 12px;
+  font-weight: 500;
   line-height: 1.4;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition: transform 0.18s var(--sy-tanxing-quxian), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .kuaijie-anniu:hover,
 .kuaijie-anniu:focus-visible {
-  border-color: #409eff;
-  background-color: #ecf5ff;
+  transform: translateY(-1px);
+  border-color: #007aff;
+  background-color: rgba(0, 122, 255, 0.13);
   outline: none;
 }
 
+.kuaijie-anniu:active {
+  transform: scale(0.97);
+}
+
 .kuaijie-jihuo {
-  background-color: #409eff;
-  border-color: #409eff;
+  background-color: #007aff;
+  border-color: #007aff;
   color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.28);
 }
 
 .kuaijie-jihuo:hover {
-  background-color: #337ecc;
+  background-color: #0062cc;
 }
 
 .kuaijie-ming {

@@ -103,46 +103,48 @@
     </el-form>
 
     <!-- 上链出块回执展示区 -->
-    <div v-if="zuixinHuizhi" class="huizhiquyu">
-      <el-result
-        icon="success"
-        :title="`区块 #${zuixinHuizhi.qukuai?.index} 已签名上链并广播全网`"
-        :sub-title="`出块节点：${zuixinHuizhi.shanglianJiedian}`"
-      >
-        <template #extra>
-          <el-descriptions :column="1" border size="small" class="huizhi-miaoshu">
-            <el-descriptions-item label="商品溯源码">
-              <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.data?.suyuanMa }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="流转环节 / 角色">
-              {{ zuixinHuizhi.qukuai?.data?.huanjieMingcheng }}
-              （{{ zuixinHuizhi.qukuai?.data?.caozuoJuese }}）
-            </el-descriptions-item>
-            <el-descriptions-item label="区块哈希">
-              <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.hash }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="PoW Nonce">
-              <span class="sy-dengkuan sy-shuzidenkuan">{{ zuixinHuizhi.qukuai?.nonce }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item
-              v-if="zuixinHuizhi.qukuai?.data?.danzhengHash"
-              label="上链单证指纹"
-            >
-              <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.data?.danzhengHash }}</span>
-            </el-descriptions-item>
-          </el-descriptions>
+    <transition name="sy-danru">
+      <div v-if="zuixinHuizhi" class="huizhiquyu">
+        <el-result
+          icon="success"
+          :title="`区块 #${zuixinHuizhi.qukuai?.index} 已签名上链并广播全网`"
+          :sub-title="`出块节点：${zuixinHuizhi.shanglianJiedian}`"
+        >
+          <template #extra>
+            <el-descriptions :column="1" border size="small" class="huizhi-miaoshu">
+              <el-descriptions-item label="商品溯源码">
+                <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.data?.suyuanMa }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="流转环节 / 角色">
+                {{ zuixinHuizhi.qukuai?.data?.huanjieMingcheng }}
+                （{{ zuixinHuizhi.qukuai?.data?.caozuoJuese }}）
+              </el-descriptions-item>
+              <el-descriptions-item label="区块哈希">
+                <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.hash }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="PoW Nonce">
+                <span class="sy-dengkuan sy-shuzidenkuan">{{ zuixinHuizhi.qukuai?.nonce }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item
+                v-if="zuixinHuizhi.qukuai?.data?.danzhengHash"
+                label="上链单证指纹"
+              >
+                <span class="sy-dengkuan">{{ zuixinHuizhi.qukuai?.data?.danzhengHash }}</span>
+              </el-descriptions-item>
+            </el-descriptions>
 
-          <div class="huizhi-tiaozhuan">
-            <el-button type="primary" plain size="small" @click="tiaozhuanJiankong">
-              前往节点监控页查看新区块
-            </el-button>
-            <el-button size="small" @click="tiaozhuanChaxun">
-              前往扫码溯源页
-            </el-button>
-          </div>
-        </template>
-      </el-result>
-    </div>
+            <div class="huizhi-tiaozhuan">
+              <el-button type="primary" plain size="small" @click="tiaozhuanJiankong">
+                前往节点监控页查看新区块
+              </el-button>
+              <el-button size="small" @click="tiaozhuanChaxun">
+                前往扫码溯源页
+              </el-button>
+            </div>
+          </template>
+        </el-result>
+      </div>
+    </transition>
   </el-card>
 </template>
 
@@ -265,7 +267,7 @@ function tiaozhuanChaxun() {
 <style scoped>
 .luyou-zhishi {
   font-size: 12px;
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .xuanzhong-shangpin-tiao {
@@ -274,34 +276,61 @@ function tiaozhuanChaxun() {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 6px;
-  background-color: #f0f9eb;
-  border: 1px solid #e1f3d8;
+  border-radius: 10px;
+  background-color: rgba(40, 205, 65, 0.08);
+  border: 1px solid rgba(40, 205, 65, 0.22);
   font-size: 13px;
-  color: #303133;
+  color: var(--sy-zhuzi);
 }
 
 .tiao-biaoqian {
   font-size: 12px;
-  color: #529b2e;
+  font-weight: 600;
+  color: #1f8f34;
 }
 
 .suyuanma-zhaiyao {
   font-weight: 600;
-  color: #409eff;
+  color: #007aff;
 }
 
 .shangpin-ming {
-  color: #1f2d3d;
+  color: var(--sy-zhuzi);
 }
 
 .shangpin-fuxinxi {
   font-size: 12px;
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .liuzhuanbiaodan {
   margin-top: 4px;
+}
+
+/* macOS 分段控制器样式（Segmented Control） */
+.liuzhuanbiaodan :deep(.el-radio-group) {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: rgba(118, 118, 128, 0.12);
+}
+
+.liuzhuanbiaodan :deep(.el-radio-button__inner) {
+  border: none !important;
+  border-radius: 7px !important;
+  background: transparent;
+  color: var(--sy-cizi);
+  font-weight: 500;
+  box-shadow: none !important;
+  padding: 7px 14px;
+  transition: background-color 0.2s var(--sy-tanxing-quxian), color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.liuzhuanbiaodan :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+  background-color: #ffffff;
+  color: var(--sy-zhuzi);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06) !important;
 }
 
 .quan-kuan {
@@ -317,23 +346,23 @@ function tiaozhuanChaxun() {
 
 .danzheng-wenjianming {
   font-size: 13px;
-  font-weight: 500;
-  color: #529b2e;
+  font-weight: 600;
+  color: #1f8f34;
 }
 
 .danzheng-zhaiyao {
   font-size: 12px;
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .weibangding-tishi {
   font-size: 12px;
-  color: #909399;
+  color: var(--sy-cizi);
 }
 
 .huizhiquyu {
   margin-top: 16px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid rgba(60, 60, 67, 0.08);
   padding-top: 8px;
 }
 

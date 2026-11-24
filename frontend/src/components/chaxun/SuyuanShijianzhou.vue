@@ -18,24 +18,27 @@
       </div>
     </template>
 
-    <div v-if="jiazaiZhong" class="jiazaizhanwei">
-      <el-skeleton :rows="6" animated />
-    </div>
+    <transition name="sy-danru" mode="out-in">
+      <div v-if="jiazaiZhong" key="jiazai" class="jiazaizhanwei">
+        <el-skeleton :rows="6" animated />
+      </div>
 
-    <el-alert
-      v-else-if="chaxunCuowu"
-      :title="chaxunCuowu"
-      type="error"
-      show-icon
-      :closable="false"
-    />
+      <el-alert
+        v-else-if="chaxunCuowu"
+        key="cuowu"
+        :title="chaxunCuowu"
+        type="error"
+        show-icon
+        :closable="false"
+      />
 
-    <el-empty
-      v-else-if="!chaxunJieguo"
-      description="请输入或点选上方溯源码查看全链路信息"
-    />
+      <el-empty
+        v-else-if="!chaxunJieguo"
+        key="kongbai"
+        description="请输入或点选上方溯源码查看全链路信息"
+      />
 
-    <div v-else class="jieguozhuti">
+      <div v-else key="jieguo" class="jieguozhuti">
       <!-- 仅在底层账本存在风险时弹出告警条 -->
       <el-alert
         v-if="!chaxunJieguo.lianZhuangtai?.lianYouxiao"
@@ -181,6 +184,7 @@
         </el-timeline-item>
       </el-timeline>
     </div>
+    </transition>
   </el-card>
 </template>
 
@@ -273,11 +277,11 @@ function daoruHeyanSuyuanMa() {
 }
 
 .zhuangtai-zhengchang {
-  color: #529b2e;
+  color: #1f8f34;
 }
 
 .zhuangtai-yichang {
-  color: #f56c6c;
+  color: #d92d20;
   font-weight: 600;
 }
 
@@ -292,24 +296,24 @@ function daoruHeyanSuyuanMa() {
   flex-wrap: wrap;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 6px;
-  background-color: #f4f7fb;
-  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: rgba(242, 244, 248, 0.78);
+  border: 1px solid rgba(60, 60, 67, 0.08);
 }
 
 .lianjie-zuo {
   font-size: 12px;
-  color: #303133;
+  color: var(--sy-zhuzi);
   flex: 1;
   min-width: 200px;
 }
 
 .lianjie-biaoqian {
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .lianjie-dizhi {
-  color: #409eff;
+  color: #007aff;
 }
 
 .lianjie-caozuo {
@@ -319,7 +323,7 @@ function daoruHeyanSuyuanMa() {
 
 .suyuanma-zhaiyao {
   font-weight: 600;
-  color: #409eff;
+  color: #007aff;
 }
 
 .tongjiwangge {
@@ -332,26 +336,31 @@ function daoruHeyanSuyuanMa() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background-color: #f8fafc;
-  border: 1px solid #ebeef5;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: rgba(242, 244, 248, 0.78);
+  border: 1px solid rgba(60, 60, 67, 0.06);
+  transition: transform 0.22s var(--sy-tanxing-quxian);
+}
+
+.tongjige:hover {
+  transform: translateY(-1px);
 }
 
 .tongji-shuzi {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
-  color: #1f2d3d;
+  color: var(--sy-zhuzi);
 }
 
 .tongji-chenggong {
-  color: #529b2e;
+  color: #1f8f34;
 }
 
 .tongji-biaoqian {
   margin-top: 2px;
   font-size: 12px;
-  color: #606266;
+  color: var(--sy-cizi);
 }
 
 .shijianzhoulie {
@@ -360,7 +369,13 @@ function daoruHeyanSuyuanMa() {
 }
 
 .jiedian-kapian {
-  border-radius: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  transition: transform 0.24s var(--sy-tanxing-quxian), box-shadow 0.24s var(--sy-tanxing-quxian);
+}
+
+.jiedian-kapian:hover {
+  transform: translateY(-2px);
 }
 
 .kapian-dingbu {

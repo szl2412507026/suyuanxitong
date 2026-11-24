@@ -44,16 +44,17 @@
     </el-upload>
 
     <!-- 验真进度或报错 -->
-    <div v-if="heyanZhong" class="heyan-jiazai sy-jianju-shang">
-      <el-alert title="正在重算文件 SHA-256 指纹并扫描健康链节点..." type="info" show-icon :closable="false" />
-    </div>
+    <transition name="sy-danru" mode="out-in">
+      <div v-if="heyanZhong" key="jiazai" class="heyan-jiazai sy-jianju-shang">
+        <el-alert title="正在重算文件 SHA-256 指纹并扫描健康链节点..." type="info" show-icon :closable="false" />
+      </div>
 
-    <div v-else-if="heyanCuowu" class="sy-jianju-shang">
-      <el-alert :title="heyanCuowu" type="error" show-icon :closable="false" />
-    </div>
+      <div v-else-if="heyanCuowu" key="cuowu" class="sy-jianju-shang">
+        <el-alert :title="heyanCuowu" type="error" show-icon :closable="false" />
+      </div>
 
-    <!-- 验真结论与哈希雪崩对比面板 -->
-    <div v-else-if="heyanJieguo" class="jieguo-mianban sy-jianju-shang">
+      <!-- 验真结论与哈希雪崩对比面板 -->
+      <div v-else-if="heyanJieguo" key="jieguo" class="jieguo-mianban sy-jianju-shang">
       <el-result
         :icon="huoquJieguoTubiao(heyanJieguo.zhuangtai)"
         :title="huoquJieguoBiaoti(heyanJieguo.zhuangtai)"
@@ -122,6 +123,7 @@
         </div>
       </div>
     </div>
+    </transition>
   </el-card>
 </template>
 
@@ -239,11 +241,22 @@ function huoquJieguoBiaoti(zhuangtai) {
 
 .heyan-tuozhuaiqu :deep(.el-upload-dragger) {
   width: 100%;
-  padding: 22px 16px;
+  padding: 24px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(60, 60, 67, 0.2);
+  background-color: rgba(242, 244, 248, 0.56);
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s var(--sy-tanxing-quxian);
+}
+
+.heyan-tuozhuaiqu :deep(.el-upload-dragger:hover),
+.heyan-tuozhuaiqu :deep(.el-upload-dragger.is-dragover) {
+  border-color: #007aff;
+  background-color: rgba(0, 122, 255, 0.05);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
 }
 
 .jieguo-mianban {
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid rgba(60, 60, 67, 0.08);
   padding-top: 6px;
 }
 
@@ -255,42 +268,42 @@ function huoquJieguoBiaoti(zhuangtai) {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border-radius: 6px;
-  background-color: #fafafa;
-  border: 1px solid #ebeef5;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: rgba(242, 244, 248, 0.72);
+  border: 1px solid rgba(60, 60, 67, 0.08);
   font-size: 12px;
 }
 
 .duibi-biaoqian {
-  color: #606266;
+  color: var(--sy-cizi);
   margin-bottom: 4px;
 }
 
 .duibi-haxi {
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: 7px 9px;
+  border-radius: 8px;
   font-size: 12px;
   line-height: 1.5;
 }
 
 .haxi-yizhi {
-  background-color: #f0f9eb;
-  color: #67c23a;
-  border: 1px solid #e1f3d8;
+  background-color: rgba(40, 205, 65, 0.1);
+  color: #1f8f34;
+  border: 1px solid rgba(40, 205, 65, 0.25);
 }
 
 .haxi-yichang {
-  background-color: #fef0f0;
-  color: #f56c6c;
-  border: 1px solid #fde2e2;
+  background-color: rgba(255, 59, 48, 0.09);
+  color: #d92d20;
+  border: 1px solid rgba(255, 59, 48, 0.24);
 }
 
 .haxi-yuanshi {
   margin-top: 6px;
-  background-color: #fdf6ec;
-  color: #b88230;
-  border: 1px solid #faecd8;
+  background-color: rgba(255, 149, 0, 0.1);
+  color: #b25e00;
+  border: 1px solid rgba(255, 149, 0, 0.25);
 }
 
 .pipei-liebiao {

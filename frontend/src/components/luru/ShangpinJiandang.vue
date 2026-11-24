@@ -292,8 +292,8 @@ onMounted(() => {
 
 <style scoped>
 .jiandangbiaodan {
-  padding-bottom: 10px;
-  border-bottom: 1px solid #ebeef5;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(60, 60, 67, 0.08);
 }
 
 .liebiaoquyu {
@@ -309,22 +309,22 @@ onMounted(() => {
 .suyuanma-wenben {
   font-size: 12px;
   font-weight: 600;
-  color: #409eff;
+  color: #007aff;
 }
 
 .shangpin-ming {
   font-size: 13px;
   font-weight: 500;
-  color: #303133;
+  color: var(--sy-zhuzi);
 }
 
 .shangpin-fuxinxi {
   margin-top: 2px;
   font-size: 11px;
-  color: #909399;
+  color: var(--sy-cizi);
 }
 
 :deep(.dangqian-xuanzhonghang) {
-  background-color: #ecf5ff !important;
+  background-color: rgba(0, 122, 255, 0.08) !important;
 }
 </style>
