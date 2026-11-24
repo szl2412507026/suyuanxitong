@@ -520,7 +520,7 @@ app.listen(fuwuDuankou, () => {
 
 ### 启动业务后端与测试工具
 
-详细逐项测试步骤见 [backendceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/backendceshiqkl.md)：
+可按以下顺序完成联调验证（汇总测试用例详见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）：
 1. 第 4 个终端切到 `backend/` 执行 `npm start`（监听 `4000` 端口）。
 2. 第 5 个终端切到 `backend/` 执行 `npm run ceshi`，依次验证：
    - 巡检 3 个链节点在线与一致性；

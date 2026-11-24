@@ -907,6 +907,6 @@ npm run shuru
 
 ## 七、 本节当前进度与收尾
 
-1. **已完成**：本节全部代码改造已完成，3 节点组网、`FTP-2026-0001` 三环节接力上链同步（实验 2）以及本地账本篡改与 `/sync` 自动纠偏（实验 3）均已实测通过（测试操作详见 [ceshiqkl.md](file:///D:/benkenshengxm/suyuanxitong/ceshiqkl.md)）。
+1. **已完成**：本节全部代码改造已完成，3 节点组网、`FTP-2026-0001` 三环节接力上链同步（实验 2）以及本地账本篡改与 `/sync` 自动纠偏（实验 3）均已实测通过（总测试记录见 [ceshiyongli.md](file:///D:/benkenshengxm/suyuanxitong/ceshiyongli.md)）。
 2. **可选留档**：如需教学对照版，可将当前 `blockchaindemo/` 核心源码留存一份到 `blockchaindemo/snapshots/diyijie/`。
 3. 在 [jindu.md](file:///D:/benkenshengxm/suyuanxitong/jindu.md) 同步状态后，即可进入 **第二节（`dierjie`）：搭建 `backend` 业务后端**。
