@@ -77,7 +77,7 @@
 - [x] 使用 Vite 初始化 `frontend` 模板并清空示例样板（`vue ^3.5.44` + `vite ^8.3.6`）
 - [x] 在 `frontend` 目录安装全部基础与组件库依赖（`vue-router ^5.5.1`、`element-plus ^2.14.8`、`@element-plus/icons-vue ^2.3.2`）
 - [x] 编写第五节规划 [diwujieguihua.md](file:///D:/benkenshengxm/suyuanxitong/diwujieguihua.md)（含 Element Plus 组件选型与业务子组件拆分）
-- [ ] 配置 Vite `/api` 代理、`src/api/` 请求层、`vue-router` 路由与统一侧边栏布局
+- [x] 配置 Vite `/api` 代理、`src/api/` 请求层、`vue-router` 路由与统一侧边栏布局
 - [ ] 开发“联盟链与港口节点监控页”（`JiedianJiankong.vue` + `JiedianKapianZu.vue` + `QukuaiLiulanqi.vue`）
 - [ ] 开发“自贸港流转与存证录入台”（`LiuzhuanLuru.vue` + `ShangpinJiandang.vue` + `DanzhengShangchuan.vue` + `LiuzhuanShanglian.vue`）
 - [ ] 编写 `diwujie.md` 与 `diwujiecebuzhou.md` 并完成三端联调验证
