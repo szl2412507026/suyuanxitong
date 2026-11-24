@@ -1,21 +1,45 @@
 const express = require('express');
 const path = require('path');
 const { syDuquJson, syBaocunJson } = require('../gongju/bendiShuju.js');
+const { syHuoquJiankangQukuailian } = require('../gongju/qukuailianKehu.js');
 
 const shangpinWenjian = path.join(__dirname, '..', 'data', 'shangpin.json');
 
 /**
- * 生成不重复的跨境商品溯源码，例如 FTP-2026-0001
+ * 从在线区块链节点收集已上链的历史溯源码集合（链节点离线时自动降级返回空集合）
  */
-function shengchengSuyuanMa(shangpinLiebiao) {
+async function huoquLianshangYiyongSuyuanMa() {
+    const lianshangMaJihe = new Set();
+
+    try {
+        const lianShuju = await syHuoquJiankangQukuailian();
+        const qukuaiLiebiao = lianShuju.qukuaiLiebiao || [];
+        for (let i = 0; i < qukuaiLiebiao.length; i++) {
+            const suyuanMa = qukuaiLiebiao[i]?.data?.suyuanMa;
+            if (typeof suyuanMa === 'string' && suyuanMa.trim()) {
+                lianshangMaJihe.add(suyuanMa.trim());
+            }
+        }
+        console.log('*-*-*-*-*-*-*', '商品排号已扫描链上历史溯源码数量:', lianshangMaJihe.size);
+    } catch (err) {
+        console.log('----------', '链节点暂不可用，商品排号退回仅按链下档案查重:', err.message);
+    }
+
+    return lianshangMaJihe;
+}
+
+/**
+ * 生成不重复的跨境商品溯源码，例如 FTP-2026-0001
+ * （同时避开链下档案与链上历史区块中已使用的溯源码）
+ */
+function shengchengSuyuanMa(yiyongMaJihe) {
     const nianfen = new Date().getFullYear();
-    let xuhao = shangpinLiebiao.length + 1;
+    let xuhao = 1;
 
     while (true) {
         const bianhaoWenben = String(xuhao).padStart(4, '0');
         const houxuanMa = `FTP-${nianfen}-${bianhaoWenben}`;
-        const yicunzai = shangpinLiebiao.some((xiang) => xiang.suyuanMa === houxuanMa);
-        if (!yicunzai) {
+        if (!yiyongMaJihe.has(houxuanMa)) {
             return houxuanMa;
         }
         xuhao += 1;
@@ -43,13 +67,14 @@ function chuangjianShangpinLuyou() {
     });
 
     // 登记新的跨境商品批次档案
-    luyou.post('/', (req, res) => {
+    luyou.post('/', async (req, res) => {
         const qingqiuTi = req.body || {};
         const shangpinBianma = (qingqiuTi.shangpinBianma || '').trim();
         const shangpinMingcheng = (qingqiuTi.shangpinMingcheng || '').trim();
         const yuanchandi = (qingqiuTi.yuanchandi || '').trim();
         const guige = (qingqiuTi.guige || '').trim();
         const piciHao = (qingqiuTi.piciHao || '').trim();
+        const shoudongMa = (qingqiuTi.suyuanMa || '').trim();
 
         if (!shangpinBianma || !shangpinMingcheng) {
             res.status(400).send({ cuowu: 'shangpinBianma 和 shangpinMingcheng 为必填项' });
@@ -57,14 +82,31 @@ function chuangjianShangpinLuyou() {
         }
 
         const shangpinLiebiao = syDuquJson(shangpinWenjian, []);
-        const zuizhongSuyuanMa = (qingqiuTi.suyuanMa || '').trim() || shengchengSuyuanMa(shangpinLiebiao);
+        const lianshangMaJihe = await huoquLianshangYiyongSuyuanMa();
 
-        // 防止相同溯源码重复建档
-        const chongfuXiang = shangpinLiebiao.find((xiang) => xiang.suyuanMa === zuizhongSuyuanMa);
-        if (chongfuXiang) {
-            res.status(400).send({ cuowu: `溯源码 ${zuizhongSuyuanMa} 已存在，请勿重复建档` });
-            return;
+        // 防止与链下已建档或链上历史溯源码冲突
+        if (shoudongMa) {
+            const lianxiaChongfu = shangpinLiebiao.some((xiang) => xiang.suyuanMa === shoudongMa);
+            if (lianxiaChongfu) {
+                res.status(400).send({ cuowu: `溯源码 ${shoudongMa} 已存在，请勿重复建档` });
+                return;
+            }
+            if (lianshangMaJihe.has(shoudongMa)) {
+                res.status(400).send({
+                    cuowu: `溯源码 ${shoudongMa} 在区块链上已有历史记录，请更换新的溯源码或留空自动生成`
+                });
+                return;
+            }
         }
+
+        const yiyongMaJihe = new Set(lianshangMaJihe);
+        for (let i = 0; i < shangpinLiebiao.length; i++) {
+            if (shangpinLiebiao[i]?.suyuanMa) {
+                yiyongMaJihe.add(shangpinLiebiao[i].suyuanMa);
+            }
+        }
+
+        const zuizhongSuyuanMa = shoudongMa || shengchengSuyuanMa(yiyongMaJihe);
 
         const xinShangpin = {
             suyuanMa: zuizhongSuyuanMa,
