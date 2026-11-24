@@ -1,5 +1,5 @@
 <template>
-  <div class="jiedianjiankong">
+  <div class="jiedianjiankong sy-yemian">
     <div class="sy-yemiantoubu">
       <h2 class="sy-yemianbiaoti">联盟链与港口节点监控</h2>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="suyuanchaxun">
+  <div class="suyuanchaxun sy-yemian">
     <div class="sy-yemiantoubu">
       <h2 class="sy-yemianbiaoti">消费者扫码溯源与单证验真</h2>
     </div>
@@ -47,7 +47,7 @@
     </el-card>
 
     <!-- 下方左右分栏：左侧全链时间轴，右侧单证防伪验真 -->
-    <el-row :gutter="16">
+    <el-row :gutter="16" class="fenlanqu">
       <el-col :xs="24" :lg="14" class="fenlanlie">
         <SuyuanShijianzhou
           :chaxun-jieguo="chaxunJieguo"
@@ -256,7 +256,14 @@ onMounted(() => {
   opacity: 0.88;
 }
 
+.fenlanqu {
+  flex: 1;
+  align-items: stretch;
+  row-gap: 16px;
+}
+
 .fenlanlie {
-  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
 }
 </style>

@@ -34,5 +34,7 @@ import Cebianlan from './components/Cebianlan.vue';
   padding: 24px 28px;
   background: transparent;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 </style>

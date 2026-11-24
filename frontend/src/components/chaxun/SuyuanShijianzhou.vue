@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="suyuanshijianzhou sy-kapian">
+  <el-card shadow="never" class="suyuanshijianzhou sy-kapian sy-kapian-man">
     <template #header>
       <div class="sy-mokuaitoubu">
         <span class="sy-mokuaibiaoti">跨境全链路溯源时间轴</span>
@@ -287,6 +287,17 @@ function daoruHeyanSuyuanMa() {
 
 .jiazaizhanwei {
   padding: 12px 4px;
+  flex: 1;
+}
+
+.suyuanshijianzhou :deep(.el-empty) {
+  flex: 1;
+}
+
+.jieguozhuti {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .saomalianjiequ {

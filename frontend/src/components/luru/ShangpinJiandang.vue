@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="shangpinjiandang sy-kapian">
+  <el-card shadow="never" class="shangpinjiandang sy-kapian sy-kapian-man">
     <template #header>
       <div class="sy-mokuaitoubu">
         <span class="sy-mokuaibiaoti">跨境商品档案</span>
@@ -110,8 +110,8 @@
         :data="zhanshiShangpinLiebiao"
         border
         size="small"
-        max-height="380"
         row-key="suyuanMa"
+        class="sy-biaoge-man"
         :row-class-name="huoquHangYangshi"
         empty-text="暂无商品档案，请先建档"
         @row-click="chuliDianjiHang"
@@ -298,6 +298,9 @@ onMounted(() => {
 
 .liebiaoquyu {
   margin-top: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .sousuolan {

@@ -1,10 +1,10 @@
 <template>
-  <div class="liuzhuanluru">
+  <div class="liuzhuanluru sy-yemian">
     <div class="sy-yemiantoubu">
       <h2 class="sy-yemianbiaoti">自贸港流转与单证存证录入台</h2>
     </div>
 
-    <el-row :gutter="16" class="sy-jianju-shang">
+    <el-row :gutter="16" class="fenlanqu sy-jianju-shang">
       <el-col :xs="24" :lg="10" class="fenlanlie">
         <ShangpinJiandang
           :xuanzhong-suyuan-ma="dangqianShangpin?.suyuanMa || ''"
@@ -67,7 +67,14 @@ function chuliShanglianChenggong(jieguo) {
 </script>
 
 <style scoped>
+.fenlanqu {
+  flex: 1;
+  align-items: stretch;
+  row-gap: 16px;
+}
+
 .fenlanlie {
-  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
 }
 </style>

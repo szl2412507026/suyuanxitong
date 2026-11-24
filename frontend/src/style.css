@@ -27,6 +27,8 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 html,
@@ -41,23 +43,15 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
-/* macOS 极细柔和滚动条 */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+/* 全局隐藏所有页面与容器默认滚动条（保留正常滚轮与触控板滚动功能） */
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: rgba(60, 60, 67, 0.22);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(60, 60, 67, 0.36);
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
+.el-scrollbar__bar {
+  display: none !important;
 }
 
 /* 溯源系统 sy 公共辅助样式 */
@@ -127,6 +121,50 @@ body,
   backdrop-filter: saturate(180%) blur(18px);
   box-shadow: var(--sy-kapian-yinying);
   transition: transform 0.28s var(--sy-tanxing-quxian), box-shadow 0.28s var(--sy-tanxing-quxian), border-color 0.22s ease;
+}
+
+.sy-yemian {
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-kapian-man {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-kapian-man > .el-card__header {
+  flex-shrink: 0;
+}
+
+.sy-kapian-man > .el-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-biaoge-man {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-biaoge-man .el-table__inner-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-biaoge-man .el-table__body-wrapper {
+  flex: 1;
+}
+
+.sy-biaoge-man .el-table__empty-block {
+  min-height: 180px;
 }
 
 .sy-kapian.is-hover-shadow:hover {

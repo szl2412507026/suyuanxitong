@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="danzhengheyan sy-kapian">
+  <el-card shadow="never" class="danzhengheyan sy-kapian sy-kapian-man">
     <template #header>
       <div class="sy-mokuaitoubu">
         <span class="sy-mokuaibiaoti">电子单证原件防伪验真</span>
@@ -30,7 +30,7 @@
       :show-file-list="false"
       :before-upload="jiaoyanDaijianWenjian"
       :http-request="zhixingHeyan"
-      class="heyan-tuozhuaiqu"
+      :class="['heyan-tuozhuaiqu', { 'tuozhuai-manping': !heyanJieguo && !heyanZhong && !heyanCuowu }]"
     >
       <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
       <div class="el-upload__text">
@@ -246,6 +246,26 @@ function huoquJieguoBiaoti(zhuangtai) {
   border: 1.5px dashed rgba(60, 60, 67, 0.2);
   background-color: rgba(242, 244, 248, 0.56);
   transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s var(--sy-tanxing-quxian);
+}
+
+.tuozhuai-manping {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tuozhuai-manping :deep(.el-upload) {
+  flex: 1;
+  display: flex;
+}
+
+.tuozhuai-manping :deep(.el-upload-dragger) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
 }
 
 .heyan-tuozhuaiqu :deep(.el-upload-dragger:hover),

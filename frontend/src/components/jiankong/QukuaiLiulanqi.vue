@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="qukuailiulanqi sy-kapian">
+  <el-card shadow="never" class="qukuailiulanqi sy-kapian sy-kapian-man">
     <template #header>
       <div class="sy-mokuaitoubu">
         <div class="toubu-zuo">
@@ -26,6 +26,7 @@
       border
       stripe
       row-key="index"
+      class="sy-biaoge-man"
       empty-text="暂无区块数据，请确认链节点与业务后端已启动"
     >
       <!-- 展开行：查看完整载荷 JSON 与全长哈希 -->

@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="never" class="liuzhuanshanglian sy-kapian">
+  <el-card shadow="never" class="liuzhuanshanglian sy-kapian sy-kapian-man">
     <template #header>
       <div class="sy-mokuaitoubu">
         <span class="sy-mokuaibiaoti">角色签名上链</span>
@@ -84,7 +84,7 @@
         <el-input
           v-model="shijianBiaodan.beizhu"
           type="textarea"
-          :rows="2"
+          :rows="4"
           placeholder="可选，例如：铅封号 SEAL-8891，冷链 -18℃"
         />
       </el-form-item>
@@ -304,7 +304,11 @@ function tiaozhuanChaxun() {
 }
 
 .liuzhuanbiaodan {
-  margin-top: 4px;
+  margin-top: 6px;
+}
+
+.liuzhuanbiaodan :deep(.el-form-item) {
+  margin-bottom: 20px;
 }
 
 /* macOS 分段控制器样式（Segmented Control） */
